@@ -20,6 +20,7 @@ itself is described in [architecture.md](architecture.md).
 - [Toolchain & dependency management (net-new)](#toolchain--dependency-management-net-new)
 - [Other `nuxt.config.ts` tweaks](#other-nuxtconfigts-tweaks)
 - [Content, components & docs](#content-components--docs)
+- [Changelog page, from the changelog template](#changelog-page-from-the-changelog-template)
 - [Visual identity](#visual-identity)
 - [Licence: CC BY-SA 4.0, not the template's MIT or the org's Apache 2.0](#licence-cc-by-sa-40-not-the-templates-mit-or-the-orgs-apache-20)
 - [Template audits](#template-audits)
@@ -241,7 +242,7 @@ itself is described in [architecture.md](architecture.md).
 
 - Content fully replaced: the template's demo docs → the 9 hiking sections.
 - Custom content components: `WeatherLocation`, `FacebookGroupLinks`,
-  `SafetyWarnings`, `HeroMountains`, `StarsBg`; added `pages/changelog.vue`, and
+  `SafetyWarnings`, `HeroMountains`, `StarsBg` and
   `AlphabetJump`, a sticky A–Z strip `[...slug].vue` shows on pages whose
   headings are all letters — in practice the generated trip report indexes.
   `RegionMap`, on the three section index pages, renders the region shapes the
@@ -271,6 +272,31 @@ itself is described in [architecture.md](architecture.md).
 - Small code-level differences, such as the MCP tools logging the error they
   swallow, the header's tooltips or the search entry for `/changelog`, are
   explained by a comment where they are made rather than listed here.
+
+## Changelog page, from the changelog template
+
+`/changelog` is not in the docs template. Its page,
+[app/pages/changelog.vue](../app/pages/changelog.vue), was taken from
+`app/pages/index.vue` in the Nuxt UI
+[changelog template](https://github.com/nuxt-ui-templates/changelog) in
+`37b7e636`, and was last compared with that template at `80c31875` on
+2026-11-29. Like the template, it reads the project's GitHub releases from the
+ungh.cc proxy
+([ADR-014](architecture-decision-record.md#adr-014--read-the-changelogs-releases-from-unghcc-and-accept-its-lag)).
+It differs from the template in these ways:
+
+- It is a page of the docs site, at `/changelog`, rather than a site of its
+  own. The header and the table of contents link to it from
+  [app.config.ts](../app/app.config.ts), the footer names the current release
+  in [AppFooter.vue](../app/components/AppFooter.vue), and search lists it from
+  [app.vue](../app/app.vue).
+- It sets its own title and description with `useSeoMeta`.
+- It shows "No releases yet." when the repository has no release, where the
+  template renders an empty list.
+- A failed or malformed response from ungh.cc fails the prerender, and with it
+  the publish. The template reads neither `useFetch`'s error nor the response's
+  shape, so an outage at build time would publish an empty changelog until the
+  next build.
 
 ## Visual identity
 
