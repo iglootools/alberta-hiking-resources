@@ -262,6 +262,11 @@ itself is described in [architecture.md](architecture.md).
   status that title and description; any other status, which on this static
   site only arises in the browser when a client-side navigation, content query
   or component fails, is titled "Something went wrong".
+- `PageHeaderLinks`' "Copy page" and "Copy Markdown link" report failure. The
+  template's copy the page with no error handling, so a failed Markdown fetch
+  leaves a button that does nothing, and announce "Copied to clipboard" even
+  when the browser refused the copy. Here a failed fetch or a refused copy shows
+  an error toast, and success is announced only when the copy happened.
 - Added [architecture-decision-record.md](architecture-decision-record.md).
 - Small code-level differences, such as the MCP tools logging the error they
   swallow, the header's tooltips or the search entry for `/changelog`, are
