@@ -271,6 +271,12 @@ itself is described in [architecture.md](architecture.md).
   leaves a button that does nothing, and announce "Copied to clipboard" even
   when the browser refused the copy. Here a failed fetch or a refused copy shows
   an error toast, and success is announced only when the copy happened.
+- Search loads its index the first time the palette opens, through
+  [useSearchFiles](../app/composables/useSearchFiles.ts), which `app.vue` and
+  `error.vue` share. The template queries it on every page load, which on this
+  static site downloads the SQLite WASM engine and the whole content dump, over
+  1 MB, though most readers never open search. A failed load is retried on the
+  next open.
 - Added [architecture-decision-record.md](architecture-decision-record.md).
 - Small code-level differences, such as the MCP tools logging the error they
   swallow, the header's tooltips or the search entry for `/changelog`, are
