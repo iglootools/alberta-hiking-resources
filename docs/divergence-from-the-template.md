@@ -66,6 +66,9 @@ itself is described in [architecture.md](architecture.md).
 - [mise](https://mise.jdx.dev) (`mise.toml` + `mise.lock`) pins Node/pnpm and
   acts as the task runner (`mise run ci-preflight/dev/build`), wrapping the npm
   scripts.
+- A `test` script, which the template does not have, runs the project's tests
+  with `node --test`: the trip report index scripts' and the app's utilities' in
+  `app/`.
 - Renovate (`renovate.json`, grouped "all" updates, 14-day min age) +
   `renovate-mise-lock.yml` to keep the mise lock in sync.
 - `pnpm-workspace.yaml` with explicit `allowBuilds` (notably `better-sqlite3`,
@@ -297,6 +300,12 @@ It differs from the template in these ways:
   the publish. The template reads neither `useFetch`'s error nor the response's
   shape, so an outage at build time would publish an empty changelog until the
   next build.
+- Release notes are reduced to plain Markdown by
+  [release-notes.ts](../app/utils/release-notes.ts) and rendered with
+  `MDCRenderer`, since ungh.cc is not trusted with markup. The template renders
+  them unreduced, now through its `AppMarkdown` Comark component, which also
+  highlights code, expands emoji shortcodes and links GitHub `@mentions`; none
+  of those are adopted here.
 
 ## Visual identity
 
