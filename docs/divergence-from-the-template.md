@@ -67,8 +67,8 @@ itself is described in [architecture.md](architecture.md).
   acts as the task runner (`mise run ci-preflight/dev/build`), wrapping the npm
   scripts.
 - A `test` script, which the template does not have, runs the project's tests
-  with `node --test`: the trip report index scripts' and the app's utilities' in
-  `app/`.
+  with `node --test`: the trip report index scripts', the app's utilities' in
+  `app/` and the MCP tools' logic in `server/`.
 - Renovate (`renovate.json`, grouped "all" updates, 14-day min age) +
   `renovate-mise-lock.yml` to keep the mise lock in sync.
 - `pnpm-workspace.yaml` with explicit `allowBuilds` (notably `better-sqlite3`,
