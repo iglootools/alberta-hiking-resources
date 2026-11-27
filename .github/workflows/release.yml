@@ -49,10 +49,7 @@ jobs:
           # (workflows.md › Turn the mise cache off, in iglootools/common).
           cache: false
 
-      - name: Install dependencies
-        run: mise run install
-
       - name: Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx semantic-release
+        run: mise run ci-release
