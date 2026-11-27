@@ -250,6 +250,8 @@ the stack itself is described in [architecture.md](architecture.md).
 ## Content, components & docs
 
 - Content fully replaced: the template's demo docs → the 9 hiking sections.
+- `README.md` describes this site rather than the template, and leaves
+  development to [CONTRIBUTING.md](../CONTRIBUTING.md).
 - Custom content components: `WeatherLocation`, `FacebookGroupLinks`,
   `SafetyWarnings`, `HeroMountains`, `StarsBg` and
   `AlphabetJump`, a sticky A–Z strip `[...slug].vue` shows on pages whose
