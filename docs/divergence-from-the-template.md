@@ -277,6 +277,11 @@ itself is described in [architecture.md](architecture.md).
   static site downloads the SQLite WASM engine and the whole content dump, over
   1 MB, though most readers never open search. A failed load is retried on the
   next open.
+- The MCP page tools' logic lives in
+  [server/utils/mcp-pages.ts](../server/utils/mcp-pages.ts), which is handed the
+  collection query and the fetch so it can be tested without a server;
+  `server/mcp/tools/` keeps only the handlers. The template keeps the logic in
+  the handlers.
 - Added [architecture-decision-record.md](architecture-decision-record.md).
 - Small code-level differences, such as the MCP tools logging the error they
   swallow, the header's tooltips or the search entry for `/changelog`, are
