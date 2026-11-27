@@ -70,7 +70,10 @@ the stack itself is described in [architecture.md](architecture.md).
   with `node --test`: the trip report index scripts', the app's utilities' in
   `app/` and the MCP tools' logic in `server/`.
 - Renovate (`renovate.json`, grouped "all" updates, 14-day min age) +
-  `renovate-mise-lock.yml` to keep the mise lock in sync.
+  `renovate-mise-lock.yml` to keep the mise lock in sync. It extends Nuxt's
+  preset as the template does, but pinned to a commit rather than following
+  the preset's default branch; the pin's description in `renovate.json` says
+  why, and how to move it.
 - `pnpm-workspace.yaml` with explicit `allowBuilds` (notably `better-sqlite3`,
   `sharp`); `better-sqlite3` added as a direct dependency. Matches the template
   except for the `better-sqlite3` entry, which the template no longer needs
