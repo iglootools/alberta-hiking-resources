@@ -258,6 +258,10 @@ itself is described in [architecture.md](architecture.md).
   props, which `[...slug].vue` passes. The rename keeps it from sharing a name
   with the community original, which nuxt-og-image registers in dev; see
   [testing-notes.md](testing-notes.md#open-graph-images).
+- `app/error.vue` titles only a 404 "Page not found". The template gives every
+  status that title and description; any other status, which on this static
+  site only arises in the browser when a client-side navigation, content query
+  or component fails, is titled "Something went wrong".
 - Added [architecture-decision-record.md](architecture-decision-record.md).
 - Small code-level differences, such as the MCP tools logging the error they
   swallow, the header's tooltips or the search entry for `/changelog`, are
