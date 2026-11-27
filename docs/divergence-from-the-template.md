@@ -244,8 +244,9 @@ the stack itself is described in [architecture.md](architecture.md).
   tempting and what would have to change to adopt it; the evidence is in
   [setup-development-environment.md](setup-development-environment.md#stackblitz-does-not-currently-work).
 - [content.config.ts](../content.config.ts) keeps the template's two collections
-  and their sources, and adds two schema entries: `sitemap` (see above) and the
-  optional `links` array that content frontmatter uses.
+  and their sources, and adds three schema entries: `sitemap` (see above), the
+  optional `links` array that content frontmatter uses, and `generated`, which
+  marks the pages `build-trip-index` writes.
 
 ## Content, components & docs
 
@@ -290,6 +291,9 @@ the stack itself is described in [architecture.md](architecture.md).
   collection query and the fetch so it can be tested without a server;
   `server/mcp/tools/` keeps only the handlers. The template keeps the logic in
   the handlers.
+- `[...slug].vue` leaves the template's "Edit this page" link off a page whose
+  frontmatter says `generated: true`: the next `build-trip-index` run would
+  overwrite the edit.
 - Added [architecture-decision-record.md](architecture-decision-record.md).
 - The header's icon-only links get a tooltip from their `aria-label`, in
   [AppHeader.vue](../app/components/AppHeader.vue), so a sighted reader can tell
