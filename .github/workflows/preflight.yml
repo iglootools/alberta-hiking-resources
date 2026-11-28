@@ -18,6 +18,8 @@ jobs:
   preflight:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read # checkout; a permissions block sets every scope it omits to none
 
     steps:
       - name: Checkout
