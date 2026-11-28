@@ -51,3 +51,8 @@ logs
 
 # The environment uv builds for the iglootools commands (pyproject.toml).
 .venv/
+
+# Worktrees Claude Code creates for agents and isolated branches. Each is a full
+# checkout of another branch, so leaving them untracked makes the main checkout
+# look dirty to `git status` and to `iglootools workspace sync`.
+.claude/worktrees/
