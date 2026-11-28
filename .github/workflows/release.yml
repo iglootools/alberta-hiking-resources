@@ -43,6 +43,9 @@ jobs:
         with:
           # renovate: datasource=github-releases depName=jdx/mise
           version: 2026.11.12
+          # No cache in a publishing job: a poisoned entry would build the release
+          # (workflows.md › Turn the mise cache off, in iglootools/common).
+          cache: false
 
       - name: Install dependencies
         run: mise run install
