@@ -62,6 +62,7 @@ re-applied rather than reconstructed from the UI.
   with the same two URLs and `-X DELETE`. Needs admin on the repository; the
   dependency graph is a prerequisite and is on by default for public
   repositories.
+
 - **The organization's Renovate lock App secrets reach the repository.**
   [`renovate-mise-lock.yml`](../.github/workflows/renovate-mise-lock.yml) pushes
   the regenerated locks as the iglootools GitHub App, through the
@@ -69,10 +70,14 @@ re-applied rather than reconstructed from the UI.
   secrets, so the preflight the push triggers starts without waiting for
   approval. Nothing is set in this repository: the
   [shared workflows guideline](https://github.com/iglootools/common/blob/main/guidelines/project-setup/shared-workflows.md#push-the-regenerated-lock-as-the-iglootools-github-app)
-  covers the App and the secrets, which reach every public repository. Verify:
+  covers the App and the secrets, which reach every public repository. Verify
+  both the secrets and the App's installation:
 
     ```bash
     gh api repos/iglootools/alberta-hiking-resources/actions/organization-secrets -q '.secrets[].name'   # expect both names
+    gh api orgs/iglootools/installations \
+      -q '.installations[] | select(.app_slug == "iglootools-renovate-lock") | .repository_selection'
+    # expect: all (needs the admin:org scope)
     ```
 
 - **GitHub Pages builds from GitHub Actions** (Settings → Pages → Source), which
@@ -84,6 +89,53 @@ re-applied rather than reconstructed from the UI.
     gh api --method POST repos/iglootools/alberta-hiking-resources/pages -f build_type=workflow   # no Pages site yet
     gh api --method PUT repos/iglootools/alberta-hiking-resources/pages -f build_type=workflow    # existing site
     gh api repos/iglootools/alberta-hiking-resources/pages -q .build_type                         # expect workflow
+    ```
+
+- **The default workflow token is read-only, and Actions cannot approve pull
+  requests**: the floor for a job that forgets its `permissions` block, and no
+  workflow can approve its own pull request. Every job here declares its own
+  permissions, so neither setting changes what a workflow can do:
+
+    ```bash
+    gh api --method PUT repos/iglootools/alberta-hiking-resources/actions/permissions/workflow \
+      -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false
+    gh api repos/iglootools/alberta-hiking-resources/actions/permissions/workflow
+    # expect: {"default_workflow_permissions":"read","can_approve_pull_request_reviews":false}
+    ```
+
+  An organization policy can override either: if the `GET` disagrees after the
+  `PUT`, check `gh api orgs/iglootools/actions/permissions/workflow`.
+
+- **The `github-pages` environment's branch policy** is release configuration,
+  so it is in
+  [releasing-and-publishing.md › GitHub configuration](releasing-and-publishing.md#github-configuration),
+  as common's
+  [Record repository settings as commands in one place](https://github.com/iglootools/common/blob/main/guidelines/documentation/layout.md#record-repository-settings-as-commands-in-one-place)
+  places the publishing target's environments.
+
+- **Renovate is installed and has run here**, as common's
+  [Confirm Renovate has run, from the Dependency Dashboard](https://github.com/iglootools/common/blob/main/guidelines/project-setup/dependency-automation.md#confirm-renovate-has-run-from-the-dependency-dashboard)
+  asks. The [Renovate app](https://github.com/apps/renovate) is installed on the
+  organization for all repositories:
+
+    ```bash
+    gh api orgs/iglootools/installations \
+      -q '.installations[] | select(.app_slug == "renovate") | .repository_selection'
+    # expect: all (needs the admin:org scope)
+    gh issue list -R iglootools/alberta-hiking-resources --author app/renovate \
+      --search 'Dependency Dashboard in:title' --state open
+    # expect: one open "Dependency Dashboard" issue
+    ```
+
+- **The dependency graph is on.** A public repository has it on and cannot turn
+  it off
+  ([Turn on the dependency graph, alerts and security updates](https://github.com/iglootools/common/blob/main/guidelines/project-setup/dependency-automation.md#turn-on-the-dependency-graph-alerts-and-security-updates));
+  [`uv-dependency-submission.yml`](../.github/workflows/uv-dependency-submission.yml)
+  submits `uv.lock` to it. To check:
+
+    ```bash
+    gh api repos/iglootools/alberta-hiking-resources/dependency-graph/sbom -q .sbom.name
+    # expect a name rather than a 404 or 403
     ```
 
 - **Private vulnerability reporting is on**, so the channel the organization's
@@ -160,6 +212,6 @@ re-applied rather than reconstructed from the UI.
   ```
 
   `preflight` (the job in `preflight.yml` that runs `ci-preflight`) must keep
-  reporting on every pull request. It runs on every push (`on: push` in
+  reporting on every pull request. It runs on every push (the `push` trigger in
   `preflight.yml`), which covers pull request branches; a `paths` or `branches`
   filter added there would leave the pull requests it skips unmergeable.
