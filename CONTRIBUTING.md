@@ -41,3 +41,9 @@ describes.
 - [docs/architecture-decision-record.md](docs/architecture-decision-record.md) —
   find out which architectural decisions were taken, and why, and append one
   when taking a decision
+
+## Reference
+
+- [iglootools-usage.md](https://github.com/iglootools/common/blob/main/guidelines/iglootools-usage.md)
+  — look up what the shared `iglootools` command does, run here as
+  `uv run --no-sync iglootools`
