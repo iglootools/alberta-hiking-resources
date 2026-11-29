@@ -123,8 +123,8 @@ async function tagNames(fetchText: Fetcher): Promise<Map<number, string>> {
 }
 
 async function outingCategoryIds(fetchText: Fetcher): Promise<number[]> {
-  const categories = JSON.parse(await fetchText(
-    `${BASE}/wp-json/wp/v2/categories?per_page=100&_fields=id,name`)) as Category[]
+  const categories = await readAllPages<Category>(fetchText, page =>
+    `${BASE}/wp-json/wp/v2/categories?per_page=${PAGE_SIZE}&page=${page}&_fields=id,name`)
   return categories.filter(c => OUTING_CATEGORIES.has(c.name.toLowerCase())).map(c => c.id)
 }
 

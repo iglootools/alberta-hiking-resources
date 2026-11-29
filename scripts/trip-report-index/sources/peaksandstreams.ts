@@ -48,8 +48,8 @@ function toReport(post: Post, tagNames: ReadonlyMap<number, string>): RawReport 
 }
 
 export async function scrapePeaksAndStreams(fetchText: Fetcher): Promise<RawReport[]> {
-  const tags = JSON.parse(await fetchText(
-    `${BASE}/wp-json/wp/v2/tags?per_page=100&_fields=id,name`)) as Tag[]
+  const tags = await readAllPages<Tag>(fetchText, page =>
+    `${BASE}/wp-json/wp/v2/tags?per_page=${PAGE_SIZE}&page=${page}&_fields=id,name`)
   const tagNames = new Map(tags.map(tag => [tag.id, decodeEntities(tag.name)]))
 
   const posts = await readAllPages<Post>(fetchText, page =>

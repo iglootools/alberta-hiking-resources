@@ -17,6 +17,7 @@ import type { Region } from './regions.ts'
 import { REGIONS, UNSORTED } from './regions.ts'
 import { ACCOMMODATION, TRIP_REPORTS, WEATHER, regionPath } from './sections.ts'
 import { sourceLabel as label } from './sources/catalog.ts'
+import { stripAccents } from './canon.ts'
 
 const REGION_TITLES = new Map(REGIONS.map(region => [region.id, region.title]))
 
@@ -25,13 +26,28 @@ const GENERATED_NOTE
     + '     changes are overwritten on the next run. Corrections go in\n'
     + '     scripts/trip-report-index/curation.ts. -->'
 
-/** Markdown special characters that appear in real objective names. */
+/**
+ * Markdown's special characters, and MDC's braces, which would otherwise read
+ * a name like "Peak {North}" as attributes.
+ */
 function escapeText(value: string): string {
-  return value.replace(/([\\`*_[\]<>])/g, '\\$1')
+  return value.replace(/([\\`*_[\]<>{}])/g, '\\$1')
 }
 
+/** A link title, between double quotes: a backslash escapes, so it is doubled, and a quote becomes a curly one. */
 function escapeTitle(value: string): string {
-  return value.replace(/"/g, '”')
+  return value.replace(/\\/g, '\\\\').replace(/"/g, '”')
+}
+
+/**
+ * A scraped URL as a link destination. A space, `<` or `>` is percent-encoded,
+ * which a URL allows; a parenthesis cannot be, without changing the URL for
+ * some servers, so a destination holding one goes in angle brackets, where an
+ * unbalanced one cannot end the link early.
+ */
+function destination(url: string): string {
+  const encoded = url.replace(/[\s<>]/g, encodeURIComponent)
+  return /[()]/.test(encoded) ? `<${encoded}>` : encoded
 }
 
 /**
@@ -43,7 +59,7 @@ function renderLink(report: RawReport, objectiveName: string): string {
   const title = report.title.trim()
   const differs = title.toLowerCase() !== objectiveName.toLowerCase()
   const tooltip = differs ? ` "${escapeTitle(title)}"` : ''
-  return `[${label(report.sourceId)}](${report.url}${tooltip})`
+  return `[${label(report.sourceId)}](${destination(report.url)}${tooltip})`
 }
 
 /**
@@ -60,7 +76,7 @@ function renderLink(report: RawReport, objectiveName: string): string {
 function renderGuidebooks(objective: Objective): string {
   if (!objective.guidebooks?.length) return ''
   const marks = objective.guidebooks
-    .map(entry => `[${escapeText(entry.book)} — ${escapeText(entry.grade)}](${entry.url}){.tick-mark}`)
+    .map(entry => `[${escapeText(entry.book)} — ${escapeText(entry.grade)}](${destination(entry.url)}){.tick-mark}`)
     .join(', ')
   return ` · ${marks}`
 }
@@ -121,9 +137,12 @@ function renderObjective(objective: Objective, here: Region): string[] {
  * start with a letter starts with a digit, and collects under "0–9". That
  * bucket was once "#", which slugifies to an empty heading id: the anchor went
  * nowhere and the table of contents' scroll-spy threw on the selector "#".
+ *
+ * The letter is folded to its base, so "Îyarhe Îpan" is under I, where the
+ * name sort already puts it, rather than under a heading of its own after I.
  */
 function bucketOf(objective: Objective): string {
-  const first = objective.name.replace(/^[^\p{L}\p{N}]+/u, '').charAt(0).toUpperCase()
+  const first = stripAccents(objective.name.replace(/^[^\p{L}\p{N}]+/u, '')).charAt(0).toUpperCase()
   return /\p{L}/u.test(first) ? first : '0–9'
 }
 
@@ -174,10 +193,15 @@ function crossLinkLine(region: Region): string[] {
   ]
 }
 
+/**
+ * `generated: true` hides the page's "Edit this page" link (content.config.ts):
+ * an edit made there would be overwritten by the next run.
+ */
 function frontmatter(region: Region): string {
   return ['---',
     `title: ${region.title}`,
     `description: ${region.description}`,
+    'generated: true',
     'navigation:',
     `  icon: ${region.icon}`,
     ...crossLinks(region),
