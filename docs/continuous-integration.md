@@ -27,41 +27,28 @@ merges ([GitHub Config](#github-config)).
 
 ## GitHub Config
 
-One-time repository settings, none of which live in the repo. Each is recorded
-as the command that applies it and the command that verifies it, so it can be
-re-applied rather than reconstructed from the UI.
+One-time repository settings, none of which live in the repo, recorded as
+common's
+[Record repository settings as commands in one place](https://github.com/iglootools/common/blob/main/guidelines/documentation/layout.md#record-repository-settings-as-commands-in-one-place)
+asks: the command that applies each, the command that verifies it, and why,
+where that is not self-explanatory. Each entry links to the common rule behind
+it, which explains the setting in full.
 
-- **Enable Dependabot security updates.** These are *repository settings*, and
-  [.github/dependabot.yml](../.github/dependabot.yml) cannot switch them on —
-  that file only shapes the resulting PRs and restricts Dependabot to the
-  security half (`open-pull-requests-limit: 0`, because Renovate owns routine
-  version updates and delays them 14 days; see
-  [building-and-testing.md › Dependency management](building-and-testing.md#dependency-management)).
-  A repo with the file committed and these settings off looks configured while
-  watching nothing:
+- **Dependabot alerts and security updates are on**, as common's
+  [Turn on the dependency graph, alerts and security updates](https://github.com/iglootools/common/blob/main/guidelines/project-setup/dependency-automation.md#turn-on-the-dependency-graph-alerts-and-security-updates)
+  asks. [.github/dependabot.yml](../.github/dependabot.yml) cannot switch them
+  on: it only limits Dependabot to security updates
+  (`open-pull-requests-limit: 0`), since Renovate owns version updates
+  ([building-and-testing.md › Dependency management](building-and-testing.md#dependency-management)).
+  Needs admin on the repository:
 
     ```bash
     gh api -X PUT repos/iglootools/alberta-hiking-resources/vulnerability-alerts
     gh api -X PUT repos/iglootools/alberta-hiking-resources/automated-security-fixes
-    ```
-
-  Both are required, and they are separate switches: `vulnerability-alerts` is
-  what notices a vulnerable dependency, `automated-security-fixes` is what opens
-  the fix PR. Alerts alone give a Security tab entry and no PR — the easy state
-  to land in by accident, since alerts are the more discoverable of the two.
-
-  Each `PUT` returns `204 No Content` and prints nothing, so verify rather than
-  assume:
-
-    ```bash
     gh api repos/iglootools/alberta-hiking-resources/vulnerability-alerts -i | head -1   # expect HTTP/2.0 204
     gh api repos/iglootools/alberta-hiking-resources/automated-security-fixes            # expect "enabled": true
     ```
 
-  A `404` from the first is the disabled state, not a missing endpoint. Undo
-  with the same two URLs and `-X DELETE`. Needs admin on the repository; the
-  dependency graph is a prerequisite and is on by default for public
-  repositories.
 - **The organization's Renovate lock App secrets reach the repository.**
   [`renovate-mise-lock.yml`](../.github/workflows/renovate-mise-lock.yml) pushes
   the regenerated locks as the iglootools GitHub App, through the
@@ -69,10 +56,14 @@ re-applied rather than reconstructed from the UI.
   secrets, so the preflight the push triggers starts without waiting for
   approval. Nothing is set in this repository: the
   [shared workflows guideline](https://github.com/iglootools/common/blob/main/guidelines/project-setup/shared-workflows.md#push-the-regenerated-lock-as-the-iglootools-github-app)
-  covers the App and the secrets, which reach every public repository. Verify:
+  covers the App and the secrets, which reach every public repository. Verify
+  both the secrets and the App's installation:
 
     ```bash
     gh api repos/iglootools/alberta-hiking-resources/actions/organization-secrets -q '.secrets[].name'   # expect both names
+    gh api orgs/iglootools/installations \
+      -q '.installations[] | select(.app_slug == "iglootools-renovate-lock") | .repository_selection'
+    # expect: all (needs the admin:org scope)
     ```
 
 - **GitHub Pages builds from GitHub Actions** (Settings → Pages → Source), which
@@ -86,22 +77,67 @@ re-applied rather than reconstructed from the UI.
     gh api repos/iglootools/alberta-hiking-resources/pages -q .build_type                         # expect workflow
     ```
 
+- **The default workflow token is read-only, and Actions cannot approve pull
+  requests**: the floor for a job that forgets its `permissions` block, and no
+  workflow can approve its own pull request. Every job here declares its own
+  permissions, so neither setting changes what a workflow can do:
+
+    ```bash
+    gh api --method PUT repos/iglootools/alberta-hiking-resources/actions/permissions/workflow \
+      -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false
+    gh api repos/iglootools/alberta-hiking-resources/actions/permissions/workflow
+    # expect: {"default_workflow_permissions":"read","can_approve_pull_request_reviews":false}
+    ```
+
+  An organization policy can override either: if the `GET` disagrees after the
+  `PUT`, check `gh api orgs/iglootools/actions/permissions/workflow`.
+
+- **The `github-pages` environment's branch policy** is release configuration,
+  so it is in
+  [releasing-and-publishing.md › GitHub configuration](releasing-and-publishing.md#github-configuration),
+  as common's
+  [Record repository settings as commands in one place](https://github.com/iglootools/common/blob/main/guidelines/documentation/layout.md#record-repository-settings-as-commands-in-one-place)
+  places the publishing target's environments.
+
+- **Renovate is installed and has run here**, as common's
+  [Confirm Renovate has run, from the Dependency Dashboard](https://github.com/iglootools/common/blob/main/guidelines/project-setup/dependency-automation.md#confirm-renovate-has-run-from-the-dependency-dashboard)
+  asks. The [Renovate app](https://github.com/apps/renovate) is installed on the
+  organization for all repositories:
+
+    ```bash
+    gh api orgs/iglootools/installations \
+      -q '.installations[] | select(.app_slug == "renovate") | .repository_selection'
+    # expect: all (needs the admin:org scope)
+    gh issue list -R iglootools/alberta-hiking-resources --author app/renovate \
+      --search 'Dependency Dashboard in:title' --state open
+    # expect: one open "Dependency Dashboard" issue
+    ```
+
+- **The dependency graph is on.** A public repository has it on and cannot turn
+  it off
+  ([Turn on the dependency graph, alerts and security updates](https://github.com/iglootools/common/blob/main/guidelines/project-setup/dependency-automation.md#turn-on-the-dependency-graph-alerts-and-security-updates));
+  [`uv-dependency-submission.yml`](../.github/workflows/uv-dependency-submission.yml)
+  submits `uv.lock` to it. To check:
+
+    ```bash
+    gh api repos/iglootools/alberta-hiking-resources/dependency-graph/sbom -q .sbom.name
+    # expect a name rather than a 404 or 403
+    ```
+
 - **Private vulnerability reporting is on**, so the channel the organization's
   [security policy](https://github.com/iglootools/.github/blob/main/SECURITY.md)
-  points reporters at actually exists. It is off by default:
+  points reporters at exists, as common's
+  [Inherit the code of conduct and security policy from the organization](https://github.com/iglootools/common/blob/main/guidelines/project-setup/repository.md#inherit-the-code-of-conduct-and-security-policy-from-the-organization)
+  asks:
 
     ```bash
     gh api --method PUT repos/iglootools/alberta-hiking-resources/private-vulnerability-reporting
     gh api repos/iglootools/alberta-hiking-resources/private-vulnerability-reporting -q .enabled   # expect true
     ```
 
-- **Protect `main` and the release tags with rulesets.** Configured as the
-  shared
-  [repository conventions](https://github.com/iglootools/common/blob/main/guidelines/project-setup/repository.md#protect-the-default-branch-and-release-tags)
-  describe: `main` cannot be deleted or force-pushed, changes go through a pull
-  request merged with a merge commit, and the `preflight` check must pass first;
-  `v*` tags cannot be deleted or moved, so a published version keeps pointing at
-  the commit it was built from.
+- **`main` and the release tags are protected by rulesets**, as common's
+  [Protect the default branch and release tags](https://github.com/iglootools/common/blob/main/guidelines/project-setup/repository.md#protect-the-default-branch-and-release-tags)
+  describes, field by field. `main` requires the `preflight` check:
 
   ```bash
   gh api --method POST repos/iglootools/alberta-hiking-resources/rulesets --input - <<'JSON'
@@ -142,8 +178,7 @@ re-applied rather than reconstructed from the UI.
   To change an existing ruleset, `PUT` the same payload to
   `repos/iglootools/alberta-hiking-resources/rulesets/<id>` (ids from
   `gh api repos/iglootools/alberta-hiking-resources/rulesets`). Verify what
-  GitHub actually enforces — an `active` ruleset with an empty `include` list
-  protects nothing and looks enabled all the same:
+  GitHub enforces, not the configuration:
 
   ```bash
   gh api repos/iglootools/alberta-hiking-resources/rules/branches/main -q '[.[].type]'
@@ -159,7 +194,6 @@ re-applied rather than reconstructed from the UI.
   # expect: ["refs/tags/v*"]
   ```
 
-  `preflight` (the job in `preflight.yml` that runs `ci-preflight`) must keep
-  reporting on every pull request. It runs on every push (`on: push` in
-  `preflight.yml`), which covers pull request branches; a `paths` or `branches`
-  filter added there would leave the pull requests it skips unmergeable.
+  `preflight` runs on every push, which covers every pull request branch. A
+  `paths` or `branches` filter on it would leave the pull requests it skips
+  unmergeable.

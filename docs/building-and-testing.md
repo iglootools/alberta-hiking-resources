@@ -19,28 +19,31 @@
 
 ## Task reference
 
-The `mise` tasks wrap the underlying `pnpm` scripts:
+`mise tasks` lists every task with its description, which is the one place the
+full list is kept; [mise.toml](../mise.toml) and
+[mise-tasks/](../mise-tasks/) define them. Tasks are named by family, so the
+name says what a task does:
 
-| Task                  | Description                              |
-| --------------------- | ---------------------------------------- |
-| `mise run install`    | Install dependencies (frozen lockfile)   |
-| `mise run dev`        | Start the Nuxt dev server                |
-| `mise run preflight`  | Run every lint and the tests, then build (`preflight-quick` leaves out the build) |
-| `mise run lint`       | Run every lint below                     |
-| `mise run lint-eslint` | Lint the code with ESLint                |
-| `mise run fmt`        | Format the JSON, TOML, YAML and Markdown with dprint and rumdl |
-| `mise run lint-fmt`   | Check they are formatted (runs `lint-fmt-dprint`) |
-| `mise run lint-markdown` | Lint the Markdown with rumdl (`content/` excluded) |
-| `mise run lint-renovate` | Validate `renovate.json` with Renovate's validator, strictly |
-| `mise run lint-common-pins` | Check that every pin on iglootools/common agrees |
-| `mise run renovate-dry-run` | List the updates Renovate would propose, writing nothing (needs `gh auth`) |
-| `mise run lint-types` | Run the Nuxt type check                  |
-| `mise run test`       | Run the trip report index tests          |
-| `mise run build`      | Build the Nuxt application               |
-| `mise run build-pages`| Build for GitHub Pages deployment        |
-| `mise run preview`    | Preview the production build             |
-| `mise run ci-preflight` | Run the full CI pipeline locally       |
+| Family | What it does | Run them all with |
+|---|---|---|
+| `lint-*` | fails without writing anything; each description says how to fix a failure | `mise run lint` |
+| writers (`fmt-*`, `toc`) | rewrite files: `fmt` runs ESLint's fixes, dprint and rumdl | `mise run fmt` |
+| `test` | runs the tests | `mise run test` |
+| `preflight`, `preflight-quick` | every lint and the tests, then the build (`preflight-quick` leaves out the build) | — |
+| `ci-*` | what one workflow job runs: `ci-preflight`, `ci-release` | — |
+
+The entry points beyond those:
+
+| Task | Description |
+|---|---|
+| `mise run install` | Install dependencies (frozen lockfile) |
+| `mise run dev` | Start the Nuxt dev server |
+| `mise run build` | Build the Nuxt application |
+| `mise run build-pages` | Build for GitHub Pages deployment |
+| `mise run preview` | Preview the production build |
 | `mise run build-trip-index` | Rebuild the by-objective trip report index |
+| `mise run renovate-dry-run` | List the updates Renovate would propose, writing nothing (needs `gh auth`) |
+| `mise run release` | Release with semantic-release; `--dry-run` previews ([releasing-and-publishing.md](releasing-and-publishing.md)) |
 
 The sections below cover the build, lint, and CI tasks in more detail; see
 [setup-development-environment.md](setup-development-environment.md) for
@@ -49,17 +52,19 @@ The sections below cover the build, lint, and CI tasks in more detail; see
 ## Linting and type checking
 
 ```bash
-mise run lint          # every lint below
-mise run lint-eslint   # eslint .
-mise run lint-fmt      # every lint-fmt-*: dprint check on the JSON, TOML and YAML
-mise run lint-markdown # rumdl check: the repository's Markdown, not the MDC pages
-mise run lint-types    # nuxt typecheck
+mise run lint      # every lint-* task
+mise run fmt       # fix what the formatters can, then re-run the lint that failed
 ```
+
+`lint-types` runs `pnpm typecheck`, which type-checks the Nuxt app with
+`nuxt typecheck` and the scripts under [scripts/](../scripts/) with `tsc`.
+`lint-markdown` checks the repository's Markdown, not the MDC pages under
+`content/`.
 
 ## Tests
 
 ```bash
-mise run test        # node --test 'scripts/**/*.test.ts'
+mise run test        # pnpm test: node --test over the *.test.ts files
 ```
 
 The tests cover the trip report index under
@@ -100,36 +105,30 @@ the Nitro output, so a plain `mise run build` is not what ships.
 [`preflight.yml`](../.github/workflows/preflight.yml) workflow: `install` →
 `preflight` (every lint and `test` in parallel, then `build`). The build is in
 `preflight` because it is itself a check: a broken page fails the prerender.
+[`release.yml`](../.github/workflows/release.yml) runs `ci-release`: `install` →
+`release`.
 
 [continuous-integration.md](continuous-integration.md) lists every workflow,
 what triggers it and what it runs.
 
 ## Bundling icon sets
 
-Icons are pulled from [Iconify](https://iconify.design/) (browse them at
-[icones.js.org](https://icones.js.org/)). To bundle every icon set the content
-references with the app, find which sets are in use and install them as
-dev dependencies:
-
-```bash
-brew install rg
-rg "i-[a-z0-9-]+:" .
-
-pnpm i -D \
-  @iconify-json/logos \
-  @iconify-json/lucide \
-  @iconify-json/material-symbols \
-  @iconify-json/noto \
-  @iconify-json/simple-icons \
-  @iconify-json/streamline-emojis \
-  @iconify-json/streamline-stickies-color
-```
+Icons come from [Iconify](https://iconify.design/) (browse them at
+[icones.js.org](https://icones.js.org/)), and the site uses only the Lucide set
+(`i-lucide-*`), from the `@iconify-json/lucide` package. The build bundles every
+icon it finds in use through `icon.clientBundle.scan` in
+[nuxt.config.ts](../nuxt.config.ts), so a new Lucide icon needs nothing more. An
+icon from another set needs that set's `@iconify-json/<set>` package beside
+Lucide's. Why, and the icons the scan cannot see, are in
+[ADR-002](architecture-decision-record.md#adr-002--bundle-icons-at-build-time-extending-the-icon-scan-rather-than-replacing-its-globs).
 
 ## Rebuilding the trip report index
 
 The region pages under
 [content/3.hiking-scrambling-beta/3.trip-reports/](../content/3.hiking-scrambling-beta/3.trip-reports/)
-are generated from six trip report blogs, not written by hand:
+are generated from the trip report sources registered in
+[sources/index.ts](../scripts/trip-report-index/sources/index.ts), not written
+by hand:
 
 ```bash
 mise run build-trip-index              # re-read the sources and rewrite the pages
@@ -138,11 +137,11 @@ mise run build-trip-index -- --refresh # discard the HTTP cache first
 
 Responses are cached under `node_modules/.cache/trip-report-index`, so iterating
 on a parser costs nothing; `--refresh` is what an actual content refresh uses. A
-full read is around 2,200 requests, throttled, and takes a quarter of an hour.
-Most are individual reports read only because their index gives no region: Bob
+full read runs to thousands of throttled requests and takes a while. Most are
+individual reports read only because their source's index gives no region (Bob
 Spirko's and Golden Scrambles' for a locality line, Andrew Nugara's for his
-links to neighbouring reports, and On-Top's for the trailhead's coordinates.
-Another 294 read the federal gazetteer, and 14 the USGS one for the American
+links to neighbouring reports, On-Top's for the trailhead's coordinates, among
+others). The rest read the federal gazetteer, and the USGS one for the American
 side of the border, whose place-name positions place objectives by the placed
 ones around them — see
 [ADR-007](architecture-decision-record.md#adr-007--list-an-objective-under-every-region-a-signal-names-and-show-the-signals)
@@ -160,9 +159,8 @@ see
 
 ### Annie Ouellet's YouTube channel needs an API key
 
-Six of the seven sources need nothing. The seventh, Annie Ouellet's channel, is
-read through the **YouTube Data API v3**, and the task **fails** unless
-`YOUTUBE_API_KEY` is set:
+Every other source needs nothing. Annie Ouellet's channel is read through the
+**YouTube Data API v3**, and the task **fails** unless `YOUTUBE_API_KEY` is set:
 
 ```bash
 export YOUTUBE_API_KEY=...      # in your shell profile, not in the repo

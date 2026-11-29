@@ -3,6 +3,15 @@
 The site is deployed to [GitHub Pages](https://nuxt.com/deploy/github-pages) via
 an automated release pipeline.
 
+<!-- toc -->
+**On this page**
+
+- [Release flow](#release-flow)
+- [GitHub configuration](#github-configuration)
+- [Running them by hand](#running-them-by-hand)
+- [Further reading](#further-reading)
+<!-- tocstop -->
+
 ## Release flow
 
 A release is **started by hand**, and everything after that is automatic
@@ -40,7 +49,34 @@ repository setting this project depends on, is recorded with the commands that
 apply and verify it under
 [continuous-integration.md › GitHub Config](continuous-integration.md#github-config).
 
+The `github-pages` environment accepts deployments only from named branches,
+`main` among them, and from no tag. That is what makes a `publish.yml` run
+dispatched with `--ref <tag>` fail rather than deploy, as
+[Running them by hand](#running-them-by-hand) relies on. GitHub creates the
+environment on the first Pages deployment; the policy is set on it:
+
+```bash
+gh api --method PUT repos/iglootools/alberta-hiking-resources/environments/github-pages --input - <<'JSON'
+{ "deployment_branch_policy": { "protected_branches": false, "custom_branch_policies": true } }
+JSON
+gh api --method POST repos/iglootools/alberta-hiking-resources/environments/github-pages/deployment-branch-policies \
+  -f name=main -f type=branch
+gh api repos/iglootools/alberta-hiking-resources/environments/github-pages/deployment-branch-policies \
+  -q '[.branch_policies[] | .name]'
+# expect: ["gh-pages","main"]
+```
+
+`gh-pages` is left from the old deploy, which pushed the site to a `gh-pages`
+branch (see the comment in `publish.yml`). `main` is the one that matters, and
+no `v*` tag may be added.
+
 ## Running them by hand
+
+Preview the next version and its release notes first, tagging nothing:
+
+```bash
+gh workflow run release.yml -f dry-run=true
+```
 
 Cut a release (this is the normal path, per the flow above):
 
@@ -48,6 +84,10 @@ Cut a release (this is the normal path, per the flow above):
 gh workflow run release.yml
 gh run list --workflow release.yml
 ```
+
+Both run `mise run ci-release` (with `--dry-run` for the preview), which
+installs the dependencies and runs semantic-release. Outside CI,
+semantic-release only ever reports what it would release.
 
 Re-deploy an existing tag without cutting a new release:
 

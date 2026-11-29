@@ -21,7 +21,9 @@ app follows its upstream template in
 - [Exceptions](#exceptions)
   - [Exempt replacement, pin and lock-file-maintenance updates from `minimumReleaseAge`](#exempt-replacement-pin-and-lock-file-maintenance-updates-from-minimumreleaseage)
   - [Tolerate StackBlitz's unlocked, unverified install while it cannot start](#tolerate-stackblitzs-unlocked-unverified-install-while-it-cannot-start)
+  - [Install the dev container's mise unpinned, from its apt repository](#install-the-dev-containers-mise-unpinned-from-its-apt-repository)
   - [Do not call the shared link checker until the docs need one](#do-not-call-the-shared-link-checker-until-the-docs-need-one)
+- [Documentation](#documentation)
 <!-- tocstop -->
 
 ## Out of scope
@@ -104,6 +106,23 @@ so that the day WebContainer allows native addons the project simply starts.
 *before* anyone relies on it, not after: install from the lock, and fetch the
 `sqlite3` binding from its own release or drop the mirror.
 
+### Install the dev container's mise unpinned, from its apt repository
+
+Overrides
+[general.md › Pin or lock every dependency, and have CI assert the lock](https://github.com/iglootools/common/blob/main/guidelines/coding/general.md#pin-or-lock-every-dependency-and-have-ci-assert-the-lock):
+[.devcontainer/setup.sh](../.devcontainer/setup.sh) installs whatever mise
+release mise's apt repository carries when the container is built.
+
+**Why:** that repository's index carries only the current release, so a pinned
+`apt-get install mise=<version>` would fail the day the version is superseded,
+and it is GPG-verified, unlike `curl | sh`. mise is not what is pinned but what
+reads the pins: the tools come from `mise.toml` and `mise.lock` whichever mise
+installs them. The comment in `setup.sh` holds the full reasoning.
+
+**Retires when:** mise itself needs a pin, such as a `mise.lock` format only
+newer releases read. Download that release's binary instead and verify it
+against its `SHASUMS256.txt`, as the comment describes.
+
 ### Do not call the shared link checker until the docs need one
 
 Overrides
@@ -119,3 +138,25 @@ The measurements are in [link-checking.md](guidelines/link-checking.md).
 the shared workflow then with its `paths` input scoped to `docs/**` and
 `README.md`. Checking `content/` stays off the table until its links stop being
 predominantly third-party consumer sites.
+
+## Documentation
+
+Each kind of change, and the documents it updates in the same pull request, as
+common's
+[Name which document each kind of change updates](https://github.com/iglootools/common/blob/main/guidelines/documentation/layout.md#name-which-document-each-kind-of-change-updates)
+asks. Where a row restates a common rule, it links to it:
+
+| Change | Update |
+|---|---|
+| A mise task added, renamed or removed | its `description`, which `mise tasks` lists; the entry points and families in [building-and-testing.md › Task reference](building-and-testing.md#task-reference); a `ci-*` task also in [CI pipeline](building-and-testing.md#ci-pipeline) |
+| A workflow added or a trigger changed | the table in [continuous-integration.md › Workflows](continuous-integration.md#workflows), and [releasing-and-publishing.md](releasing-and-publishing.md) for `release.yml` and `publish.yml` |
+| A repository setting the pipeline depends on | its apply and verify commands in [continuous-integration.md › GitHub Config](continuous-integration.md#github-config), as [Record repository settings as commands in one place](https://github.com/iglootools/common/blob/main/guidelines/documentation/layout.md#record-repository-settings-as-commands-in-one-place) requires |
+| A trip report source adapter | its registration in [sources/index.ts](../scripts/trip-report-index/sources/index.ts), which the docs link to rather than count; a source that needs a credential is also an environment variable (below) |
+| A top-level content folder | its llms section in [nuxt.config.ts](../nuxt.config.ts), as [Publish every content section to llms.txt](#publish-every-content-section-to-llmstxt) requires |
+| A region | all three sections at once, with the same id, title, icon and order, as [ADR-006](architecture-decision-record.md#adr-006--one-region-taxonomy-across-trip-reports-weather-and-accommodation) requires: the trip report regions, the weather pages and the accommodation pages |
+| An environment variable | the table in [setup-development-environment.md › Environment variables](setup-development-environment.md#environment-variables), and [.env.example](../.env.example) |
+| An editor extension or a committed `.vscode/settings.json` key | both [.vscode/extensions.json](../.vscode/extensions.json) and the dev container's list, and [setup-development-environment.md › VS Code](setup-development-environment.md#vs-code) |
+| A dependency hold, override or tolerated advisory | a comment beside it with its reason and the condition that retires it, as [Name the condition that retires it](https://github.com/iglootools/common/blob/main/guidelines/applying-the-guidelines.md#name-the-condition-that-retires-it) requires; see [pnpm-workspace.yaml](../pnpm-workspace.yaml) and [renovate.json](../renovate.json) |
+| A departure from the shared guidelines | a comment where it applies, indexed under [Exceptions](#exceptions), as [Write each departure, and its reason, where a reader will hit it](https://github.com/iglootools/common/blob/main/guidelines/applying-the-guidelines.md#write-each-departure-and-its-reason-where-a-reader-will-hit-it) requires |
+| An architectural decision | a new entry in [architecture-decision-record.md](architecture-decision-record.md), as [Record architectural decisions in an append-only log](https://github.com/iglootools/common/blob/main/guidelines/documentation/layout.md#record-architectural-decisions-in-an-append-only-log) requires |
+| A change to anything the Nuxt UI Docs template provides | [divergence-from-the-template.md](divergence-from-the-template.md) |

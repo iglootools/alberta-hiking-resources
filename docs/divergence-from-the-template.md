@@ -55,6 +55,8 @@ the stack itself is described in [architecture.md](architecture.md).
     load-order-significant, not cosmetic.
 - `site` block + `runtimeConfig.public.siteUrl`; custom static landing OG image
   (`public/images/og.png`) alongside the ejected `Docs` community OG template.
+  [.env.example](../.env.example) documents every use of `NUXT_PUBLIC_SITE_URL`
+  and its default, where the template's names only the OG image.
 
 ## Toolchain & dependency management (net-new)
 
@@ -248,6 +250,8 @@ the stack itself is described in [architecture.md](architecture.md).
 ## Content, components & docs
 
 - Content fully replaced: the template's demo docs → the 9 hiking sections.
+- `README.md` describes this site rather than the template, and leaves
+  development to [CONTRIBUTING.md](../CONTRIBUTING.md).
 - Custom content components: `WeatherLocation`, `FacebookGroupLinks`,
   `SafetyWarnings`, `HeroMountains`, `StarsBg` and
   `AlphabetJump`, a sticky A–Z strip `[...slug].vue` shows on pages whose
