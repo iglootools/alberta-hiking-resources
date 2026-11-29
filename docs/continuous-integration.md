@@ -27,41 +27,27 @@ merges ([GitHub Config](#github-config)).
 
 ## GitHub Config
 
-One-time repository settings, none of which live in the repo. Each is recorded
-as the command that applies it and the command that verifies it, so it can be
-re-applied rather than reconstructed from the UI.
+One-time repository settings, none of which live in the repo, recorded as
+common's
+[Record repository settings as commands in one place](https://github.com/iglootools/common/blob/main/guidelines/documentation/layout.md#record-repository-settings-as-commands-in-one-place)
+asks: the command that applies each, the command that verifies it, and why,
+where that is not self-explanatory. Each entry links to the common rule behind
+it, which explains the setting in full.
 
-- **Enable Dependabot security updates.** These are *repository settings*, and
-  [.github/dependabot.yml](../.github/dependabot.yml) cannot switch them on —
-  that file only shapes the resulting PRs and restricts Dependabot to the
-  security half (`open-pull-requests-limit: 0`, because Renovate owns routine
-  version updates and delays them 14 days; see
-  [building-and-testing.md › Dependency management](building-and-testing.md#dependency-management)).
-  A repo with the file committed and these settings off looks configured while
-  watching nothing:
+- **Dependabot alerts and security updates are on**, as common's
+  [Turn on the dependency graph, alerts and security updates](https://github.com/iglootools/common/blob/main/guidelines/project-setup/dependency-automation.md#turn-on-the-dependency-graph-alerts-and-security-updates)
+  asks. [.github/dependabot.yml](../.github/dependabot.yml) cannot switch them
+  on: it only limits Dependabot to security updates
+  (`open-pull-requests-limit: 0`), since Renovate owns version updates
+  ([building-and-testing.md › Dependency management](building-and-testing.md#dependency-management)).
+  Needs admin on the repository:
 
     ```bash
     gh api -X PUT repos/iglootools/alberta-hiking-resources/vulnerability-alerts
     gh api -X PUT repos/iglootools/alberta-hiking-resources/automated-security-fixes
-    ```
-
-  Both are required, and they are separate switches: `vulnerability-alerts` is
-  what notices a vulnerable dependency, `automated-security-fixes` is what opens
-  the fix PR. Alerts alone give a Security tab entry and no PR — the easy state
-  to land in by accident, since alerts are the more discoverable of the two.
-
-  Each `PUT` returns `204 No Content` and prints nothing, so verify rather than
-  assume:
-
-    ```bash
     gh api repos/iglootools/alberta-hiking-resources/vulnerability-alerts -i | head -1   # expect HTTP/2.0 204
     gh api repos/iglootools/alberta-hiking-resources/automated-security-fixes            # expect "enabled": true
     ```
-
-  A `404` from the first is the disabled state, not a missing endpoint. Undo
-  with the same two URLs and `-X DELETE`. Needs admin on the repository; the
-  dependency graph is a prerequisite and is on by default for public
-  repositories.
 
 - **The organization's Renovate lock App secrets reach the repository.**
   [`renovate-mise-lock.yml`](../.github/workflows/renovate-mise-lock.yml) pushes
@@ -140,20 +126,18 @@ re-applied rather than reconstructed from the UI.
 
 - **Private vulnerability reporting is on**, so the channel the organization's
   [security policy](https://github.com/iglootools/.github/blob/main/SECURITY.md)
-  points reporters at actually exists. It is off by default:
+  points reporters at exists, as common's
+  [Inherit the code of conduct and security policy from the organization](https://github.com/iglootools/common/blob/main/guidelines/project-setup/repository.md#inherit-the-code-of-conduct-and-security-policy-from-the-organization)
+  asks:
 
     ```bash
     gh api --method PUT repos/iglootools/alberta-hiking-resources/private-vulnerability-reporting
     gh api repos/iglootools/alberta-hiking-resources/private-vulnerability-reporting -q .enabled   # expect true
     ```
 
-- **Protect `main` and the release tags with rulesets.** Configured as the
-  shared
-  [repository conventions](https://github.com/iglootools/common/blob/main/guidelines/project-setup/repository.md#protect-the-default-branch-and-release-tags)
-  describe: `main` cannot be deleted or force-pushed, changes go through a pull
-  request merged with a merge commit, and the `preflight` check must pass first;
-  `v*` tags cannot be deleted or moved, so a published version keeps pointing at
-  the commit it was built from.
+- **`main` and the release tags are protected by rulesets**, as common's
+  [Protect the default branch and release tags](https://github.com/iglootools/common/blob/main/guidelines/project-setup/repository.md#protect-the-default-branch-and-release-tags)
+  describes, field by field. `main` requires the `preflight` check:
 
   ```bash
   gh api --method POST repos/iglootools/alberta-hiking-resources/rulesets --input - <<'JSON'
@@ -194,8 +178,7 @@ re-applied rather than reconstructed from the UI.
   To change an existing ruleset, `PUT` the same payload to
   `repos/iglootools/alberta-hiking-resources/rulesets/<id>` (ids from
   `gh api repos/iglootools/alberta-hiking-resources/rulesets`). Verify what
-  GitHub actually enforces — an `active` ruleset with an empty `include` list
-  protects nothing and looks enabled all the same:
+  GitHub enforces, not the configuration:
 
   ```bash
   gh api repos/iglootools/alberta-hiking-resources/rules/branches/main -q '[.[].type]'
@@ -211,7 +194,6 @@ re-applied rather than reconstructed from the UI.
   # expect: ["refs/tags/v*"]
   ```
 
-  `preflight` (the job in `preflight.yml` that runs `ci-preflight`) must keep
-  reporting on every pull request. It runs on every push (the `push` trigger in
-  `preflight.yml`), which covers pull request branches; a `paths` or `branches`
-  filter added there would leave the pull requests it skips unmergeable.
+  `preflight` runs on every push, which covers every pull request branch. A
+  `paths` or `branches` filter on it would leave the pull requests it skips
+  unmergeable.
