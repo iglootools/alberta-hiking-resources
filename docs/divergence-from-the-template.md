@@ -7,11 +7,11 @@ production + GitHub Pages pipeline on top.
 
 This file records what was changed and why, so that a template update can be
 assessed against a list of deliberate differences rather than rediscovered from
-a diff. [Template audits](#template-audits) records each time the two were
-compared and the template commit to resume from. Decisions that are not about
-the template belong in
-[architecture-decision-record.md](architecture-decision-record.md); the stack
-itself is described in [architecture.md](architecture.md).
+a diff. Every change to a file the template provides is listed, however small.
+[Template audits](#template-audits) records each time the two were compared and
+the template commit to resume from. Decisions that are not about the template
+belong in [architecture-decision-record.md](architecture-decision-record.md);
+the stack itself is described in [architecture.md](architecture.md).
 
 <!-- toc -->
 **On this page**
@@ -20,6 +20,7 @@ itself is described in [architecture.md](architecture.md).
 - [Toolchain & dependency management (net-new)](#toolchain--dependency-management-net-new)
 - [Other `nuxt.config.ts` tweaks](#other-nuxtconfigts-tweaks)
 - [Content, components & docs](#content-components--docs)
+- [Changelog page, from the changelog template](#changelog-page-from-the-changelog-template)
 - [Visual identity](#visual-identity)
 - [Licence: CC BY-SA 4.0, not the template's MIT or the org's Apache 2.0](#licence-cc-by-sa-40-not-the-templates-mit-or-the-orgs-apache-20)
 - [Template audits](#template-audits)
@@ -65,6 +66,9 @@ itself is described in [architecture.md](architecture.md).
 - [mise](https://mise.jdx.dev) (`mise.toml` + `mise.lock`) pins Node/pnpm and
   acts as the task runner (`mise run ci-preflight/dev/build`), wrapping the npm
   scripts.
+- A `test` script, which the template does not have, runs the project's tests
+  with `node --test`: the trip report index scripts', the app's utilities' in
+  `app/` and the MCP tools' logic in `server/`.
 - Renovate (`renovate.json`, grouped "all" updates, 14-day min age) +
   `renovate-mise-lock.yml` to keep the mise lock in sync.
 - `pnpm-workspace.yaml` with explicit `allowBuilds` (notably `better-sqlite3`,
@@ -221,7 +225,8 @@ itself is described in [architecture.md](architecture.md).
   ([ADR-013](architecture-decision-record.md#adr-013--build-the-server-with-nitro-v3-without-the-compatibility-layer)).
 - `ui.eslint` is the template's, with `RegionMapSvg`'s scoped-style classes
   added to its `ignore` list beside `StarsBg`'s.
-- `llms.sections` rewritten from the 2 demo sections to the 8 real sections;
+- `llms.sections` rewritten from the 2 demo sections to one per top-level
+  content folder, and the config fails to load when a folder has none;
   `mcp.name` set to the site title.
 - Dropped the template's `content.experimental.sqliteConnector`, leaving it
   unset. `@nuxt/content` defaults to `better-sqlite3` and switches to `sqlite3`
@@ -238,9 +243,9 @@ itself is described in [architecture.md](architecture.md).
 
 ## Content, components & docs
 
-- Content fully replaced: the template's demo docs → the 8 hiking sections.
+- Content fully replaced: the template's demo docs → the 9 hiking sections.
 - Custom content components: `WeatherLocation`, `FacebookGroupLinks`,
-  `SafetyWarnings`, `HeroMountains`, `StarsBg`; added `pages/changelog.vue`, and
+  `SafetyWarnings`, `HeroMountains`, `StarsBg` and
   `AlphabetJump`, a sticky A–Z strip `[...slug].vue` shows on pages whose
   headings are all letters — in practice the generated trip report indexes.
   `RegionMap`, on the three section index pages, renders the region shapes the
@@ -257,10 +262,63 @@ itself is described in [architecture.md](architecture.md).
   props, which `[...slug].vue` passes. The rename keeps it from sharing a name
   with the community original, which nuxt-og-image registers in dev; see
   [testing-notes.md](testing-notes.md#open-graph-images).
+- `app/error.vue` titles only a 404 "Page not found". The template gives every
+  status that title and description; any other status, which on this static
+  site only arises in the browser when a client-side navigation, content query
+  or component fails, is titled "Something went wrong".
+- `PageHeaderLinks`' "Copy page" and "Copy Markdown link" report failure. The
+  template's copy the page with no error handling, so a failed Markdown fetch
+  leaves a button that does nothing, and announce "Copied to clipboard" even
+  when the browser refused the copy. Here a failed fetch or a refused copy shows
+  an error toast, and success is announced only when the copy happened.
+- Search loads its index the first time the palette opens, through
+  [useSearchFiles](../app/composables/useSearchFiles.ts), which `app.vue` and
+  `error.vue` share. The template queries it on every page load, which on this
+  static site downloads the SQLite WASM engine and the whole content dump, over
+  1 MB, though most readers never open search. A failed load is retried on the
+  next open.
+- The MCP page tools' logic lives in
+  [server/utils/mcp-pages.ts](../server/utils/mcp-pages.ts), which is handed the
+  collection query and the fetch so it can be tested without a server;
+  `server/mcp/tools/` keeps only the handlers. The template keeps the logic in
+  the handlers.
 - Added [architecture-decision-record.md](architecture-decision-record.md).
-- Small code-level differences, such as the MCP tools logging the error they
-  swallow, the header's tooltips or the search entry for `/changelog`, are
-  explained by a comment where they are made rather than listed here.
+- The header's icon-only links get a tooltip from their `aria-label`, in
+  [AppHeader.vue](../app/components/AppHeader.vue), so a sighted reader can tell
+  what the changelog's clock icon is.
+- The MCP tools log the error behind the generic one they return, where the
+  template's swallow it.
+
+## Changelog page, from the changelog template
+
+`/changelog` is not in the docs template. Its page,
+[app/pages/changelog.vue](../app/pages/changelog.vue), was taken from
+`app/pages/index.vue` in the Nuxt UI
+[changelog template](https://github.com/nuxt-ui-templates/changelog) in
+`37b7e636`, and was last compared with that template at `80c31875` on
+2026-11-29. Like the template, it reads the project's GitHub releases from the
+ungh.cc proxy
+([ADR-014](architecture-decision-record.md#adr-014--read-the-changelogs-releases-from-unghcc-and-accept-its-lag)).
+It differs from the template in these ways:
+
+- It is a page of the docs site, at `/changelog`, rather than a site of its
+  own. The header and the table of contents link to it from
+  [app.config.ts](../app/app.config.ts), the footer names the current release
+  in [AppFooter.vue](../app/components/AppFooter.vue), and search lists it from
+  [app.vue](../app/app.vue).
+- It sets its own title and description with `useSeoMeta`.
+- It shows "No releases yet." when the repository has no release, where the
+  template renders an empty list.
+- A failed or malformed response from ungh.cc fails the prerender, and with it
+  the publish. The template reads neither `useFetch`'s error nor the response's
+  shape, so an outage at build time would publish an empty changelog until the
+  next build.
+- Release notes are reduced to plain Markdown by
+  [release-notes.ts](../app/utils/release-notes.ts) and rendered with
+  `MDCRenderer`, since ungh.cc is not trusted with markup. The template renders
+  them unreduced, now through its `AppMarkdown` Comark component, which also
+  highlights code, expands emoji shortcodes and links GitHub `@mentions`; none
+  of those are adopted here.
 
 ## Visual identity
 

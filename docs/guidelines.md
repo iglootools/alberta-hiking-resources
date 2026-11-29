@@ -6,7 +6,8 @@ and which of their sections do not apply. Read it before any change: it
 overrides the shared guidelines where the two conflict. Departures that apply at
 one place are comments there, as
 [Documented Exceptions](https://github.com/iglootools/common/blob/main/guidelines/applying-the-guidelines.md#documented-exceptions)
-describes, and are indexed below. Decisions about the stack are in the
+describes, and are indexed below. The project's own rules come first.
+Decisions about the stack are in the
 [architecture decision record](architecture-decision-record.md), and how far the
 app follows its upstream template in
 [divergence-from-the-template.md](divergence-from-the-template.md).
@@ -15,6 +16,8 @@ app follows its upstream template in
 **On this page**
 
 - [Out of scope](#out-of-scope)
+- [Project rules](#project-rules)
+  - [Publish every content section to llms.txt](#publish-every-content-section-to-llmstxt)
 - [Exceptions](#exceptions)
   - [Exempt replacement, pin and lock-file-maintenance updates from `minimumReleaseAge`](#exempt-replacement-pin-and-lock-file-maintenance-updates-from-minimumreleaseage)
   - [Tolerate StackBlitz bypassing `minimumReleaseAge` while it cannot start](#tolerate-stackblitz-bypassing-minimumreleaseage-while-it-cannot-start)
@@ -33,6 +36,28 @@ against. The `.mcp.json` servers ground answers about Nuxt and this app's
 resolved config instead, as
 [setup-development-environment.md](setup-development-environment.md#ai-assistant-setup-mcp)
 describes, until a Vue/TS LSP plugin becomes available at project scope.
+
+## Project rules
+
+### Publish every content section to llms.txt
+
+Every top-level folder of `content/` has a section in `llmsSections` in
+[nuxt.config.ts](../nuxt.config.ts), with a `contentFilters` value of
+`/<folder>%`, the folder's name without its numeric prefix. A change that adds a
+content section adds its llms section too.
+
+**Why:** the site publishes all of its content to agents through `llms.txt` and
+`llms-full.txt`, and `@nuxt/content` emits only the documents some section's
+filters match. A folder with no section is left out of both files, with no
+warning. That is how every Accommodation page went missing.
+
+**Enforced by:** the `unindexedFolders` check in `nuxt.config.ts`, which throws
+on every dev, build and typecheck when a folder has no matching section. It
+compares filter values exactly, so a section that filters the folder some other
+way, such as by a subpath or with another operator, does not satisfy it. Keep
+the check whole rather than teaching it to skip a folder: content that should
+stay out of `llms.txt` departs from this rule, and is recorded under
+[Exceptions](#exceptions) like any other departure.
 
 ## Exceptions
 
