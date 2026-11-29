@@ -42,12 +42,22 @@ apply and verify it under
 
 ## Running them by hand
 
+Preview the next version and its release notes first, tagging nothing:
+
+```bash
+gh workflow run release.yml -f dry-run=true
+```
+
 Cut a release (this is the normal path, per the flow above):
 
 ```bash
 gh workflow run release.yml
 gh run list --workflow release.yml
 ```
+
+Both run `mise run ci-release` (with `--dry-run` for the preview), which
+installs the dependencies and runs semantic-release. Outside CI,
+semantic-release only ever reports what it would release.
 
 Re-deploy an existing tag without cutting a new release:
 
