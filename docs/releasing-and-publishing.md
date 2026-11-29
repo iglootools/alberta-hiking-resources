@@ -5,7 +5,9 @@ an automated release pipeline.
 
 ## Release flow
 
-A release is **started by hand**, and everything after that is automatic:
+A release is **started by hand**, and everything after that is automatic
+([continuous-integration.md](continuous-integration.md#workflows) lists what
+each workflow runs):
 
 1. [`release.yml`](../.github/workflows/release.yml) is dispatched manually
    (`gh workflow run release.yml`). It runs
@@ -36,7 +38,7 @@ GitHub Pages has to be the deployment target for `publish.yml` to deploy
 anywhere: its source must be **GitHub Actions**. That setting, and every other
 repository setting this project depends on, is recorded with the commands that
 apply and verify it under
-[GitHub Config](building-and-testing.md#github-config).
+[continuous-integration.md › GitHub Config](continuous-integration.md#github-config).
 
 ## Running them by hand
 
