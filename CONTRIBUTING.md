@@ -10,8 +10,9 @@ itself, see the in-site
   — follow to set up Codespaces, a dev container or a local environment, and the
   iglootools Claude Code plugin and MCP servers
 - [docs/building-and-testing.md](docs/building-and-testing.md) — follow to
-  build, lint and typecheck, and look up the checks CI runs, the dependency
-  management, and the GitHub settings the repository depends on
+  build, lint and typecheck, and look up the dependency management
+- [docs/continuous-integration.md](docs/continuous-integration.md) — look up
+  what each workflow runs, and the GitHub settings the repository depends on
 - [docs/testing-notes.md](docs/testing-notes.md) — follow to check the Open
   Graph image, sitemap and `robots.txt` by hand
 - [docs/releasing-and-publishing.md](docs/releasing-and-publishing.md) — follow
