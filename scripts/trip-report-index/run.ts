@@ -8,9 +8,8 @@
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import type { BuildResult } from './build.ts'
 import type { Gazetteer } from './gazetteer.ts'
-import type { Objective } from './types.ts'
+import type { BuildResult, Objective } from './types.ts'
 import { buildObjectives } from './build.ts'
 import { checkIndexLinks, checkMirroredSections } from './checks.ts'
 import { MinimumNotMetError } from './errors.ts'
@@ -23,11 +22,12 @@ import { readBasemap } from './basemap.ts'
 import { GENERATED_PAGES, INDEX_PAGE, findStalePages, previouslyUnsorted, pruneStalePages, writeRegionPages } from './pages.ts'
 import { MAP_EXTENT, cellCount, dropIsolated, geoFeatures, mapPoints, projection, rasterize, svgRegion } from './region-map.ts'
 import { REGIONS, UNSORTED } from './regions.ts'
-import { isStated } from './types.ts'
+import { ACCOMMODATION, TRIP_REPORTS, WEATHER } from './sections.ts'
+import { isInferredOnly, isMultiRegion } from './types.ts'
 import type { Credentials } from './sources/index.ts'
 import { SOURCES } from './sources/index.ts'
 import { entryName } from './render.ts'
-import { writeReview } from './review.ts'
+import { renderReview } from './review.ts'
 
 /** Where a run reads and writes. */
 export interface IndexPaths {
@@ -52,11 +52,8 @@ export interface IndexPaths {
 /** The paths of a real run, inside the repository at `repo`. */
 export function repoPaths(repo: string): IndexPaths {
   return {
-    pagesDir: join(repo, 'content', '3.hiking-scrambling-beta', '3.trip-reports'),
-    mirroredSections: [
-      join(repo, 'content', '4.weather-trail-conditions', '2.popular-locations'),
-      join(repo, 'content', '5.accommodation')
-    ],
+    pagesDir: join(repo, 'content', ...TRIP_REPORTS.dir),
+    mirroredSections: [WEATHER, ACCOMMODATION].map(section => join(repo, 'content', ...section.dir)),
     cacheDir: join(repo, 'node_modules', '.cache', 'trip-report-index'),
     reviewPath: join(repo, 'trip-report-review.md'),
     mapSvgPath: join(repo, 'app', 'assets', 'region-map.json'),
@@ -151,8 +148,8 @@ function printSummary(
 ): void {
   const listings = [...result.byRegion.values()].reduce((sum, list) => sum + list.length, 0)
   const placed = result.objectives.length - result.unplaced.length
-  const multiRegion = result.objectives.filter(objective => new Set(objective.claims.map(claim => claim.regionId)).size > 1).length
-  const inferredOnly = result.objectives.filter(objective => objective.claims.length > 0 && !objective.claims.some(isStated)).length
+  const multiRegion = result.objectives.filter(isMultiRegion).length
+  const inferredOnly = result.objectives.filter(isInferredOnly).length
   console.log(`\n${dryRun ? '[dry-run] ' : ''}${placed} objectives placed, ${listings} listings across ${REGIONS.length} pages, `
     + `${reportCount} reports, ${result.dropped.length} out of scope.`)
   console.log(`${multiRegion} in more than one region, ${inferredOnly} placed by inference alone, `
@@ -221,7 +218,7 @@ export async function writeIndex(
     await writeRegionMap(paths, map)
   }
 
-  await writeFile(paths.reviewPath, writeReview(result, startedAt, { newlyUnsorted }), 'utf8')
+  await writeFile(paths.reviewPath, renderReview(result, startedAt, { newlyUnsorted }), 'utf8')
   printSummary(paths.reviewPath, result, reportCount, newlyUnsorted, map.smallRegions, dryRun)
 }
 
