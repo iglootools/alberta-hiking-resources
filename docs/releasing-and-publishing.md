@@ -21,9 +21,9 @@ each workflow runs):
    (`gh run rerun <run-id> --failed`): re-running the whole run uploads a
    second artifact, and `deploy-pages` refuses a run that has two.
 
-**The push trigger is deliberately commented out** in `release.yml`, so merging
-to `main` does *not* cut a release on its own. Uncomment the
-`push: branches: [main]` block to make releases automatic.
+**`release.yml` deliberately has no `push` trigger**, so merging to `main` does
+*not* cut a release on its own: it runs only when dispatched. Add
+`push: branches: [main]` under its `on:` to make releases automatic.
 
 What links step 1 to step 2 is worth knowing, because the obvious reading is
 wrong. `publish.yml` does listen for `push: tags: ['v*']`, but a tag created by

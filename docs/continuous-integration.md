@@ -61,6 +61,19 @@ re-applied rather than reconstructed from the UI.
   with the same two URLs and `-X DELETE`. Needs admin on the repository; the
   dependency graph is a prerequisite and is on by default for public
   repositories.
+- **The organization's Renovate lock App secrets reach the repository.**
+  [`renovate-mise-lock.yml`](../.github/workflows/renovate-mise-lock.yml) pushes
+  the regenerated locks as the iglootools GitHub App, through the
+  `RENOVATE_LOCK_APP_CLIENT_ID` and `RENOVATE_LOCK_APP_PRIVATE_KEY` organization
+  secrets, so the preflight the push triggers starts without waiting for
+  approval. Nothing is set in this repository: the
+  [shared workflows guideline](https://github.com/iglootools/common/blob/main/guidelines/project-setup/shared-workflows.md#push-the-regenerated-lock-as-the-iglootools-github-app)
+  covers the App and the secrets, which reach every public repository. Verify:
+
+    ```bash
+    gh api repos/iglootools/alberta-hiking-resources/actions/organization-secrets -q '.secrets[].name'   # expect both names
+    ```
+
 - **GitHub Pages builds from GitHub Actions** (Settings → Pages → Source), which
   is what lets [`publish.yml`](../.github/workflows/publish.yml) deploy the site
   — see [releasing-and-publishing.md](releasing-and-publishing.md). Create the
