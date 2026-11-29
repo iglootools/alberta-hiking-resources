@@ -7,11 +7,11 @@ production + GitHub Pages pipeline on top.
 
 This file records what was changed and why, so that a template update can be
 assessed against a list of deliberate differences rather than rediscovered from
-a diff. [Template audits](#template-audits) records each time the two were
-compared and the template commit to resume from. Decisions that are not about
-the template belong in
-[architecture-decision-record.md](architecture-decision-record.md); the stack
-itself is described in [architecture.md](architecture.md).
+a diff. Every change to a file the template provides is listed, however small.
+[Template audits](#template-audits) records each time the two were compared and
+the template commit to resume from. Decisions that are not about the template
+belong in [architecture-decision-record.md](architecture-decision-record.md);
+the stack itself is described in [architecture.md](architecture.md).
 
 <!-- toc -->
 **On this page**
@@ -283,9 +283,11 @@ itself is described in [architecture.md](architecture.md).
   `server/mcp/tools/` keeps only the handlers. The template keeps the logic in
   the handlers.
 - Added [architecture-decision-record.md](architecture-decision-record.md).
-- Small code-level differences, such as the MCP tools logging the error they
-  swallow, the header's tooltips or the search entry for `/changelog`, are
-  explained by a comment where they are made rather than listed here.
+- The header's icon-only links get a tooltip from their `aria-label`, in
+  [AppHeader.vue](../app/components/AppHeader.vue), so a sighted reader can tell
+  what the changelog's clock icon is.
+- The MCP tools log the error behind the generic one they return, where the
+  template's swallow it.
 
 ## Changelog page, from the changelog template
 
