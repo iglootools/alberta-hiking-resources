@@ -1,6 +1,15 @@
 name: preflight
 
-on: push
+# Runs every lint and the tests, then builds the site, on every push, which
+# covers every pull request branch: the main ruleset requires it before a merge.
+
+on:
+  push:
+  # Manually trigger the workflow using
+  # gh workflow run preflight.yml # --ref <branch>
+  # gh run list --workflow preflight.yml # --branch <branch>
+  workflow_dispatch:
+  repository_dispatch:
 
 concurrency:
   # On main the group carries the commit sha, so every push gets a group of its own and

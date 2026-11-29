@@ -1,5 +1,8 @@
 name: renovate-mise-lock
 
+# Regenerates mise.lock and uv.lock on each push to a Renovate branch and pushes
+# them back, so an update arrives with the locks that install it.
+
 on:
   push:
     branches:

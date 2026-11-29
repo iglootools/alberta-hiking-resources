@@ -1,9 +1,13 @@
 name: release
 
+# Cuts a release, started by hand: semantic-release reads the commits on main,
+# tags the next version and creates its GitHub release, which publish.yml then
+# deploys.
+
 on:
   # Manually trigger the workflow using
   # gh workflow run release.yml # --ref <branch>
-  # gh run list --workflow release.yml
+  # gh run list --workflow release.yml # --branch <branch>
   workflow_dispatch:
   repository_dispatch:
 
@@ -24,13 +28,11 @@ jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # What @semantic-release/github needs: it pushes the tag and creates the GitHub release
-    # (contents), comments on the issues and pull requests a release ships, and opens an issue
-    # when a release fails (issues, pull-requests).
+    # What @semantic-release/github needs.
     permissions:
-      contents: write
-      issues: write
-      pull-requests: write
+      contents: write # push the release tag and create the GitHub release
+      issues: write # comment on the issues a release ships, and open one when a release fails
+      pull-requests: write # comment on the pull requests a release ships
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

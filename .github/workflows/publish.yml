@@ -1,5 +1,9 @@
 name: publish
 
+# Builds the site from a release tag and deploys it to GitHub Pages: after
+# release.yml cuts a release, when a v* tag is pushed by hand, or on demand to
+# re-deploy a tag.
+
 on:
   push:
     tags:
@@ -103,8 +107,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      pages: write
-      id-token: write
+      pages: write # deploy-pages creates the GitHub Pages deployment
+      id-token: write # deploy-pages requests an OIDC token to prove the deployment comes from this run
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
