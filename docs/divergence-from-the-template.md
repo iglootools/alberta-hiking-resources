@@ -65,17 +65,21 @@ the stack itself is described in [architecture.md](architecture.md).
   plugins are devDependencies) and `publish.yml` (the GitHub Pages deploy), plus
   `renovate-mise-lock.yml` below. Its Node version therefore comes from
   `mise.toml`, not from the workflow.
+
 - [mise](https://mise.jdx.dev) (`mise.toml` + `mise.lock`) pins Node/pnpm and
   acts as the task runner (`mise run ci-preflight/dev/build`), wrapping the npm
   scripts.
+
 - A `test` script, which the template does not have, runs the project's tests
   with `node --test`: the trip report index scripts', the app's utilities' in
   `app/` and the MCP tools' logic in `server/`.
+
 - Renovate (`renovate.json`, grouped "all" updates, 14-day min age) +
   `renovate-mise-lock.yml` to keep the mise lock in sync. It extends Nuxt's
   preset as the template does, but pinned to a commit rather than following
   the preset's default branch; the pin's description in `renovate.json` says
   why, and how to move it.
+
 - `pnpm-workspace.yaml` with explicit `allowBuilds` (notably `better-sqlite3`,
   `sharp`); `better-sqlite3` added as a direct dependency. Matches the template
   except for the `better-sqlite3` entry, which the template no longer needs
@@ -84,6 +88,7 @@ the stack itself is described in [architecture.md](architecture.md).
   hold lives in Renovate, as [guidelines.md](guidelines.md) describes, not in
   pnpm. The `overrides` there are this site's own, each explained in place, as
   is why zod 3 stays locked despite an advisory.
+
 - **No `shamefullyHoist`; declare every package you import** (`220a36fa`,
   `08d20924`). It was carried from the pre-Nuxt-4 `.npmrc` purely to let
   undeclared transitive imports resolve. Flattening every transitive dependency
@@ -102,10 +107,12 @@ the stack itself is described in [architecture.md](architecture.md).
   declaring the dependency is. Where a *module* rather than our own code needs a
   package resolvable from the app root, that is a different problem; see the
   `@nuxtjs/mdc` entry below.
+
 - Trimmed the template's explicit deps that this site genuinely does not use:
   `unist-util-visit` (unimported in the template too), and
   `simple-icons`/`vscode-icons` (every `i-simple-icons-*` was swapped for
   `i-lucide-*`, so only `@iconify-json/lucide` is needed).
+
 - `@nuxtjs/mdc` was trimmed on the same grounds and has been
   **restored, as the template declares it**, because it is unimported but not
   idle: the module registers ten `@nuxtjs/mdc > <pkg>` entries in
@@ -138,6 +145,7 @@ the stack itself is described in [architecture.md](architecture.md).
 
   If it happens, compare the two versions' `dependencies` with `npm view`; the
   split is tolerable only while they agree on the pre-bundled packages.
+
 - `@vueuse/core`, `tailwindcss` and `ufo` were trimmed too, and have been
   restored as direct dependencies. They are imported directly by our own code —
   `@vueuse/core` in `app/components/PageHeaderLinks.vue`, `ufo` there and in
@@ -152,6 +160,7 @@ the stack itself is described in [architecture.md](architecture.md).
   stayed green. Import it, declare it. Declaring them, and `minimark` while our
   `/raw` route imported it (below), is what made dropping `shamefullyHoist`
   possible.
+
 - **`/raw/*.md` is left to the modules, as in the template; our own route and
   `minimark` are gone.** The site carried
   `server/routes/raw/[...slug].md.get.ts`, a copy of the template's, with
@@ -170,6 +179,7 @@ the stack itself is described in [architecture.md](architecture.md).
   array props that 0.2's HTML-style tags garbled (`:extra-webcams`) come out
   intact. It also opens each page with frontmatter carrying its canonical URL,
   and makes every internal link absolute.
+
 - `@types/node` is declared, though nothing imports it by name. The trip report
   index scripts (see
   [ADR-005](architecture-decision-record.md#adr-005--generate-the-by-objective-trip-report-index-into-markdown-and-match-objective-names-exactly))
@@ -179,10 +189,12 @@ the stack itself is described in [architecture.md](architecture.md).
   declaration pins it instead. This is the second package declared without an
   import, alongside `@nuxtjs/mdc` above, and for the same class of reason —
   something other than our own `import` statements resolves it from the root.
+
 - `maplibre-gl` is a dependency for the interactive region map, and
   `@types/geojson` is declared alongside it because `RegionMapLibre.vue` imports
   its types by name; it otherwise arrives only through `maplibre-gl`. Both are
   on trial with the map (ADR-010) and go if the SVG renderer is chosen.
+
 - `nitro` is a dependency, pinned to its release candidate, which is what makes
   Nuxt 4.7 build the server with Nitro v3 rather than the template's Nitro v2
   ([ADR-013](architecture-decision-record.md#adr-013--build-the-server-with-nitro-v3-without-the-compatibility-layer)).

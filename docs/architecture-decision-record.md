@@ -288,6 +288,7 @@ Do not ship the redirects. A 404 is the answer for a page that no longer exists.
 
 - The 404s stay in Search Console. Google drops them from the report over time;
   nothing needs doing when it does.
+
 - **The recovered URL map is not lost, and is the input to any future fix.** It
   lives on the unmerged branch, which is deliberately not deleted:
 
@@ -300,6 +301,7 @@ Do not ship the redirects. A 404 is the answer for a page that no longer exists.
   above disappears at once: real status codes, no stub files, no
   `prerender.routes` list, no trailing-slash trap. Revisit this as part of any
   hosting change rather than on its own.
+
 - **Signal to watch** in the meantime: a retired URL showing inbound traffic or
   links worth keeping. Absent that, the cost of the 404s is theoretical and the
   stubs are not worth their complexity.
@@ -519,11 +521,13 @@ Rockies; Canmore and Banff under Assiniboine, which has no forecast of its own.
   the same reasons: no host-side redirect exists, and the traffic is not
   load-bearing. Should the site move to a host with real 301s, these belong in
   the same map as the ones ADR-004 records.
+
 - The three sections cannot be kept in step by the type system, because the
   weather and accommodation pages are hand-written Markdown that cannot import
   `regions.ts`. So `mise run build-trip-index` **fails** when a region has no
   weather or accommodation page, which is what stops the alignment rotting the
   first time a region is added.
+
 - **Five regions beyond the Rockies were added afterwards**, when the Alpine
   Club and Hostelling International turned out to hold properties with nowhere
   to be listed. Sea to Sky, the Fraser Valley and the Okanagan already existed
@@ -532,14 +536,17 @@ Rockies; Canmore and Banff under Assiniboine, which has no forecast of its own.
   to Sky alone — which is what made them viable rather than decorative. West
   Kootenay has four, and says so on the page; it exists because the three
   Kokanee Glacier cabins and HI Nelson had no other home.
+
 - Only two Alpine Club huts remain outside the taxonomy, both belonging to
   eastern sections of the club. A region for a cabin in Ontario would not earn
   its place on a site about the Alberta Rockies, so they are named on the huts
   page instead.
+
 - **A curated region now outranks the sources rather than only filling their
   gaps.** Steven Song files the entire Selkirk range under one heading, which
   puts Rogers Pass and the Kokanee Glacier 200 km apart in the same bucket;
   separating them is not something any source's own metadata can do.
+
 - **The file order of all three sections is the index order, and the prefixes
   are zero-padded.** The regions were originally numbered in whatever order
   `regions.ts` listed them, which stopped matching the index once the cards were
@@ -559,6 +566,7 @@ Rockies; Canmore and Banff under Assiniboine, which has no forecast of its own.
   Other content folders are left unpadded because none holds more than nine
   pages. **Watch for** one growing past nine, which reintroduces exactly this,
   quietly.
+
 - **Every region page links its two siblings**, which is what turns the shared
   path segment from a fact about URLs into something a reader can use — the
   alignment existed for months before the pages actually pointed at each other,
