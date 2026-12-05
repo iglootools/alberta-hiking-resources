@@ -26,6 +26,14 @@
 # (Nuxt 5). Check with `pnpm view archiver dependencies.readdir-glob` and
 # `pnpm why archiver`, then delete this entry and run `pnpm install`.
 #
+# engine.io-client's ws is raised to ^8.23.0 because 8.21.3 is open to GHSA-37g9-w4hg-h9qr
+# (Dependabot alert #62), fixed in 8.23.0. engine.io-client 6.6.8, the latest, still asks for
+# ws ~8.21.0, which no fixed release satisfies; ws keeps its API within 8.x. It reaches the tree
+# through socket.io-client, which @nuxt/content uses for its live preview.
+#
+# Retires when engine.io-client asks for a ws range that includes 8.23.0. Check with
+# `pnpm view engine.io-client dependencies.ws`, then delete this entry and run `pnpm install`.
+#
 # zod 3.25.76 stays locked, with no override, although GHSA-mrhx-c7xc-m3w5 (memory exhaustion
 # validating oversized constrained collections; Dependabot alert #46) is fixed only in zod
 # 4.6.6. @nuxt/content 3.17.0, the latest, asks for zod ^3.25.76 (zod-to-json-schema and
@@ -40,6 +48,7 @@
 overrides:
   mdast-util-to-markdown: 2.1.2
   archiver>readdir-glob: ^4.0.0
+  engine.io-client>ws: ^8.23.0
 
 allowBuilds:
   "@parcel/watcher": false
