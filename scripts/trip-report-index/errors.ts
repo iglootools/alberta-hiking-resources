@@ -23,6 +23,7 @@ export function redactKey(url: string): string {
 export type IndexError
   = | HttpError
     | RequestTimeoutError
+    | RequestFailedError
     | InvalidJsonError
     | MinimumNotMetError
     | PageLimitError
@@ -75,6 +76,25 @@ export class RequestTimeoutError extends KindedError {
     this.name = 'RequestTimeoutError'
     this.url = redactKey(url)
     this.timeoutMs = timeoutMs
+  }
+}
+
+/**
+ * A live request got no response at all: the host refused the connection, its
+ * name did not resolve, or the connection dropped. `url` is redacted with
+ * `redactKey`; `cause` is fetch's own error, whose `cause` in turn holds the
+ * system's reason when there is one.
+ */
+export class RequestFailedError extends KindedError {
+  readonly kind = 'request-failed'
+  readonly url: string
+  override readonly cause: Error
+
+  constructor(url: string, cause: Error) {
+    super('request-failed', { cause })
+    this.name = 'RequestFailedError'
+    this.url = redactKey(url)
+    this.cause = cause
   }
 }
 
