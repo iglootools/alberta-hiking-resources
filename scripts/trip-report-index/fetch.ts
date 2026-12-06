@@ -8,7 +8,7 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { HttpError, InvalidJsonError, RequestTimeoutError, redactKey } from './errors.ts'
+import { HttpError, InvalidJsonError, RequestFailedError, RequestTimeoutError, redactKey } from './errors.ts'
 
 /**
  * Courtesy delay between live requests made by one fetcher, in milliseconds.
@@ -151,7 +151,10 @@ function parseJson<T>(url: string, body: string): T {
   }
 }
 
-/** The decoded body of a live request, failing with the URL on a non-2xx or a timeout. */
+/**
+ * The decoded body of a live request, failing with the URL on a non-2xx, a
+ * timeout, or no response at all. fetch reports the last as a TypeError.
+ */
 async function requestLive(fetchImpl: typeof fetch, url: string, timeoutMs: number): Promise<string> {
   const signal = AbortSignal.timeout(timeoutMs)
   try {
@@ -161,6 +164,7 @@ async function requestLive(fetchImpl: typeof fetch, url: string, timeoutMs: numb
     return decode(buffer, response.headers.get('content-type') ?? '')
   } catch (error) {
     if (signal.aborted && (error as Error).name === 'TimeoutError') throw new RequestTimeoutError(url, timeoutMs)
+    if (error instanceof TypeError) throw new RequestFailedError(url, error)
     throw error
   }
 }

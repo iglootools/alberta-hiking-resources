@@ -63,6 +63,17 @@ describe('createFetcher', async () => {
     )
   })
 
+  it('reports a request that got no response, naming the URL and keeping fetch\'s error', async () => {
+    const refused = new TypeError('fetch failed', { cause: new Error('connect ECONNREFUSED') })
+    const fetchImpl = async () => {
+      throw refused
+    }
+    await assert.rejects(
+      createFetcher(cacheDir, { now, fetchImpl })('https://x.test/down?key=SECRET'),
+      { name: 'RequestFailedError', kind: 'request-failed', url: 'https://x.test/down?key=REDACTED', cause: refused }
+    )
+  })
+
   it('serves a repeat request from the cache', async () => {
     let calls = 0
     const fetchImpl = async () => {

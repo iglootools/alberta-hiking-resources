@@ -73,15 +73,14 @@ function printSummary(run: IndexRun, cwd: string): void {
 }
 
 /**
- * Most failures here are a missing credential or a source that changed shape —
- * things to read, not to debug — so only their wording is printed. `DEBUG=1`
- * restores the stack for an actual bug in the script.
+ * The failures the run expects, such as a missing credential or a source that
+ * changed shape, are things to read rather than debug, so only their wording
+ * is printed. Any other error is a bug in the script: it is rethrown, so Node
+ * halts the run with its stack trace and exit code 1.
  */
 await main().catch((error: unknown) => {
-  const { summary, hints } = isIndexError(error)
-    ? describeError(error, process.cwd())
-    : { summary: error instanceof Error ? error.message : String(error), hints: [] }
+  if (!isIndexError(error)) throw error
+  const { summary, hints } = describeError(error, process.cwd())
   console.error(['', `Failed: ${summary}`, ...hints.map(hint => indent(hint)), ''].join('\n'))
-  if (process.env.DEBUG && error instanceof Error) console.error(error.stack)
   process.exit(exitCodeFor(error))
 })

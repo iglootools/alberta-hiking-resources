@@ -119,6 +119,8 @@ export function describeError(error: IndexError, cwd: string): ErrorText {
       return only(`${error.status} ${error.statusText} for ${error.url}`)
     case 'request-timeout':
       return only(`No complete response within ${error.timeoutMs / 1000} s from ${error.url}`)
+    case 'request-failed':
+      return only(`No response from ${error.url}: ${failureReason(error.cause)}`)
     case 'invalid-json':
       return only(`Not JSON from ${error.url}: ${error.cause.message}`)
     case 'minimum-not-met':
@@ -162,6 +164,11 @@ export function describeError(error: IndexError, cwd: string): ErrorText {
           + 'for each, or remove the region from regions.ts.']
       }
   }
+}
+
+/** fetch's own reason for a failed request: the system's, such as ECONNREFUSED, when it gives one. */
+function failureReason(error: Error): string {
+  return error.cause instanceof Error ? error.cause.message : error.message
 }
 
 function describeChange(change: SourceChange): string {

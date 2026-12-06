@@ -3,6 +3,7 @@
  * a failure. Decisions only, over plain values; main.ts acts on them.
  */
 import { parseArgs } from 'node:util'
+import type { IndexError } from './errors.ts'
 import { MissingCredentialError, UsageError } from './errors.ts'
 
 export const USAGE = `Usage: mise run build-trip-index -- [options]
@@ -55,8 +56,9 @@ export function parseCommandLine(args: readonly string[]): Command {
  * 2 for a usage or configuration error, which whoever runs it must fix (an
  * unknown option, a missing credential); 1 for a run that failed, such as a
  * source that changed shape. A script can then tell "set the key" from "a
- * source broke".
+ * source broke". Any other error is a bug, which halts with its stack trace
+ * rather than reaching this.
  */
-export function exitCodeFor(error: unknown): 1 | 2 {
+export function exitCodeFor(error: IndexError): 1 | 2 {
   return error instanceof UsageError || error instanceof MissingCredentialError ? 2 : 1
 }
