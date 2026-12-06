@@ -46,6 +46,11 @@ Read [docs/guidelines.md](docs/guidelines.md) before any change too: it holds
 this project's exceptions and its own rules, and links to the project's other
 guidelines files.
 
+The pages under `content/` are what users read, so a commit changing them is a
+`feat:` or a `fix:`, never a `docs:`, as
+[git.md](https://github.com/iglootools/common/blob/main/guidelines/coding/git.md)
+asks; `mise run lint-commits` checks it.
+
 ## Where things are
 
 [CONTRIBUTING.md](CONTRIBUTING.md) indexes every document, from setup to the

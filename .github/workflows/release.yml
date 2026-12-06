@@ -58,6 +58,9 @@ jobs:
       - name: Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # A stale uv.lock fails instead of being re-resolved (python-tooling.md in
+          # iglootools/common).
+          UV_LOCKED: 1
           # Empty for repository_dispatch, which always releases.
           DRY_RUN: ${{ inputs.dry-run }}
         run: |
