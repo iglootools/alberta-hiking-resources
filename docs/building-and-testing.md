@@ -200,8 +200,8 @@ to the site. The consistency checks run before
 the scrape, so a run that would fail them stops before fetching anything.
 
 The run's progress, a line per source read and per page written, goes to
-standard error, and only on a terminal; a dry run's plan and the summary go to
-standard output.
+standard error, on a terminal or not, as a log of the run; a dry run's plan and
+the summary go to standard output.
 
 The task exits 0 on success, 1 when the run fails, and 2 for a usage error: an
 unknown argument, or a missing `YOUTUBE_API_KEY`. A failure the run expects,
