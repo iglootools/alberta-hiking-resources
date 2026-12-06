@@ -15,3 +15,20 @@ dev = [
 # A virtual project: uv installs the dependency group, and builds nothing from this one.
 [tool.uv]
 package = false
+
+# The checks iglootools runs (guidelines/project-setup/mise.md in iglootools/common, "Run
+# the checks through iglootools").
+[tool.iglootools.docs]
+# The site's pages under content/ are MDC, rendered by Nuxt Content: the documentation
+# guidelines and the tables of contents are for the project's own Markdown.
+toc-exclude = ["content/**"]
+lint-exclude = ["content/**"]
+
+[tool.iglootools.git]
+# What users read: a change to it is a feat: or a fix:, never a docs: (git.md in
+# iglootools/common).
+published = ["content/**"]
+
+[tool.iglootools.tasks]
+# A page that fails to build is a broken page, so the build is a check.
+preflight = ["build"]
