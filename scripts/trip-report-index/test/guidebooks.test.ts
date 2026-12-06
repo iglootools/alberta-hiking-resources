@@ -23,7 +23,7 @@ const lists = (rows: Readonly<Record<string, string>>) =>
 describe('readGuidebooks', () => {
   it('fails when a list yields fewer rows than its minimum', async () => {
     await assert.rejects(readGuidebooks(stubFetcher(() => '<table></table>')),
-      { name: 'MinimumNotMetError', subject: '11000ers-of-the-canadian-rockies', found: 0, minimum: 50 })
+      { name: 'MinimumNotMetError', subject: '11000ers-of-the-canadian-rockies', found: 0, minimum: 50, counted: { kind: 'rows' } })
   })
 
   it('leaves out a Region cell naming somewhere outside the taxonomy', async () => {

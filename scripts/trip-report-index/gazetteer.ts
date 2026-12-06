@@ -178,12 +178,12 @@ export async function readGazetteer(fetchText: Fetcher): Promise<Gazetteer> {
   const features: Feature[] = []
   for (const url of tileUrls()) features.push(...await readTile(fetchText, url))
   if (features.length < MINIMUM_FEATURES) {
-    throw new MinimumNotMetError('gazetteer', features.length, MINIMUM_FEATURES, 'named features')
+    throw new MinimumNotMetError('gazetteer', features.length, MINIMUM_FEATURES, { kind: 'place-names', country: 'canada' })
   }
   const usFeatures: Feature[] = []
   for (const url of usTileUrls()) usFeatures.push(...await readUsTile(fetchText, url))
   if (usFeatures.length < US_MINIMUM_FEATURES) {
-    throw new MinimumNotMetError('gazetteer', usFeatures.length, US_MINIMUM_FEATURES, 'named US features')
+    throw new MinimumNotMetError('gazetteer', usFeatures.length, US_MINIMUM_FEATURES, { kind: 'place-names', country: 'united-states' })
   }
   return withAmericanGaps(features, usFeatures)
 }

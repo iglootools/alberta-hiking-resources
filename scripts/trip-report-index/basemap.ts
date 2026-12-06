@@ -92,7 +92,7 @@ async function readLayer(fetchText: Fetcher, layer: keyof typeof LAYERS, extent:
   })
   const found = body.features!.filter(feature => feature.geometry
     && polygons(feature.geometry).some(polygon => polygon[0]!.some(point => inside(extent, point))))
-  if (found.length < minimum) throw new MinimumNotMetError('natural-earth', found.length, minimum, `${file} features in the map extent`)
+  if (found.length < minimum) throw new MinimumNotMetError('natural-earth', found.length, minimum, { kind: 'map-features', file })
   return found
 }
 
