@@ -6,7 +6,7 @@
   "extends": [
     "github>nuxt/renovate-config-nuxt#9d078b97b445d296cee1a47d03a44a6ff1436d02",
     "group:all",
-    "github>iglootools/common//renovate/base#v4.6.2"
+    "github>iglootools/common//renovate/base#v4.6.3"
   ],
   "packageRules": [
     {
