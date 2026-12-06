@@ -33,7 +33,7 @@ export interface Credentials {
 
 /**
  * Every source's credential, read from `env`, or a MissingCredentialError
- * explaining how to get the one missing. The entry point calls it before any
+ * naming where to create the one missing. The entry point calls it before any
  * scraping starts, so a missing credential fails in the first second rather
  * than after the other sources have been read.
  */

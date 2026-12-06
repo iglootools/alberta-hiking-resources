@@ -147,7 +147,7 @@ function parseJson<T>(url: string, body: string): T {
   try {
     return JSON.parse(body) as T
   } catch (error) {
-    throw new InvalidJsonError(url, (error as Error).message)
+    throw new InvalidJsonError(url, error as Error)
   }
 }
 

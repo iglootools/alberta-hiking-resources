@@ -43,7 +43,7 @@ export function parseCommandLine(args: readonly string[]): Command {
     }))
   } catch (error) {
     if (String((error as NodeJS.ErrnoException).code).startsWith('ERR_PARSE_ARGS')) {
-      throw new UsageError((error as Error).message)
+      throw new UsageError(error as Error)
     }
     throw error
   }

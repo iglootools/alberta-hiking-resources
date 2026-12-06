@@ -98,11 +98,11 @@ function tileUrls(): string[] {
 
 async function readTile(fetchText: Fetcher, url: string): Promise<Feature[]> {
   const body = await fetchJson<{ items?: ApiItem[] }>(fetchText, url, (value) => {
-    if (!Array.isArray(value.items)) throw new SourceChangedError('gazetteer', `no items array at ${url}`)
+    if (!Array.isArray(value.items)) throw new SourceChangedError('gazetteer', { kind: 'not-a-list', url, field: 'items' })
   })
   const items = body.items!
   if (items.length >= PAGE) {
-    throw new SourceChangedError('gazetteer', `${url} returned a full page; split the tiles`)
+    throw new SourceChangedError('gazetteer', { kind: 'page-full', url })
   }
   const featureClass = /concise=(\w+)/.exec(url)?.[1] ?? ''
   return items.map(item => ({ name: item.name, lat: item.latitude, lon: item.longitude, featureClass }))
@@ -131,11 +131,11 @@ function usTileUrls(): string[] {
 /** One GNIS tile. Its features are all landforms, so they rank as mountains when a name is also a lake. */
 async function readUsTile(fetchText: Fetcher, url: string): Promise<Feature[]> {
   const body = await fetchJson<{ features?: UsFeature[], exceededTransferLimit?: boolean }>(fetchText, url, (value) => {
-    if (!Array.isArray(value.features)) throw new SourceChangedError('gazetteer', `no features array at ${url}`)
+    if (!Array.isArray(value.features)) throw new SourceChangedError('gazetteer', { kind: 'not-a-list', url, field: 'features' })
   })
   const features = body.features!
   if (body.exceededTransferLimit || features.length >= US_PAGE) {
-    throw new SourceChangedError('gazetteer', `${url} returned a full page; split the tiles`)
+    throw new SourceChangedError('gazetteer', { kind: 'page-full', url })
   }
   return features.flatMap((feature) => {
     const name = feature.attributes?.gaz_name

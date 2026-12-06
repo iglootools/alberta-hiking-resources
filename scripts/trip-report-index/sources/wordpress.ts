@@ -51,7 +51,7 @@ export async function readWordPress(
       + '&fields=title,URL,categories'
     const body = await fetchJson<WordPressPage>(fetchText, url, (value) => {
       if (value.error) throw new ApiError(`WordPress.com ${site}`, `${value.error} ${value.message ?? ''}`.trim())
-      if (!Array.isArray(value.posts)) throw new SourceChangedError(`WordPress.com ${site}`, `no posts array at ${url}`)
+      if (!Array.isArray(value.posts)) throw new SourceChangedError(`WordPress.com ${site}`, { kind: 'not-a-list', url, field: 'posts' })
     })
 
     const batch = body.posts!

@@ -48,7 +48,7 @@ async function regionOf(fetchText: Fetcher, url: string): Promise<string | undef
 export async function scrapeAdamLaycock(fetchText: Fetcher): Promise<RawReport[]> {
   const index = await fetchJson<Record<string, Entry>>(fetchText, CONTENT_INDEX, (value) => {
     if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-      throw new SourceChangedError('adamlaycock', `expected an object of pages at ${CONTENT_INDEX}`)
+      throw new SourceChangedError('adamlaycock', { kind: 'not-an-object', url: CONTENT_INDEX })
     }
   })
   const routes = Object.entries(index)

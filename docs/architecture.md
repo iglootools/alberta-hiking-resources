@@ -150,7 +150,7 @@ the committed output whole.
 | Sources | `sources/index.ts`, `sources/catalog.ts`, `sources/<id>.ts`, `sources/wordpress.ts`, `sources/selfhosted-wordpress.ts` | The registry; what the core knows of each source; one adapter per blog; the two WordPress readers adapters share |
 | Reference data | `guidebooks.ts`, `gazetteer.ts`, `basemap.ts` | The tick-lists, the place names, the Natural Earth basemap |
 | Core | `types.ts`, `regions.ts`, `sections.ts`, `canon.ts`, `areas.ts`, `html.ts`, `curation.ts`, `stated.ts`, `build.ts`, `inference.ts`, `geo.ts`, `region-map.ts` | Pure functions over the values the edges read |
-| Output | `render.ts`, `review.ts`, `output.ts`, `errors.ts` | Page Markdown, the curation worksheet, console formatting, the typed errors |
+| Output | `render.ts`, `review.ts`, `output.ts`, `errors.ts` | Page Markdown, the curation worksheet, console formatting and the wording of every error, the typed errors as kinds and fields |
 
 The rules the layout keeps:
 
