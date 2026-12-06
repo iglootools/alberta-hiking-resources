@@ -145,7 +145,7 @@ export function describeError(error: IndexError, cwd: string): ErrorText {
         ]
       }
     case 'api':
-      return only(`${error.api}: ${error.detail}`)
+      return only(`${error.api}: ${error.detail ?? 'an error with no message'}`)
     case 'source-changed':
       return only(`${error.source}: ${describeChange(error.change)}`)
     case 'unknown-region':

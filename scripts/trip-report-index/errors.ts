@@ -206,14 +206,15 @@ export class MissingCredentialError extends KindedError {
 
 /**
  * An API answered 2xx, but with an error in the body — YouTube and WordPress.com
- * both do this. `detail` is the API's own text, verbatim.
+ * both do this. `detail` is the API's own text, verbatim, or undefined when the
+ * body gave none.
  */
 export class ApiError extends KindedError {
   readonly kind = 'api'
   readonly api: string
-  readonly detail: string
+  readonly detail: string | undefined
 
-  constructor(api: string, detail: string) {
+  constructor(api: string, detail: string | undefined) {
     super('api')
     this.name = 'ApiError'
     this.api = api

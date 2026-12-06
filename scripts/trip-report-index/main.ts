@@ -15,7 +15,7 @@
  * progress, steps and summary as output.ts words them, writes the review
  * worksheet, and reports a failure with its exit code. The result (a dry run's
  * plan and the summary) goes to standard output; progress goes to standard
- * error, and only on a terminal. The command line is parsed in cli.ts, and the
+ * error, as a log of the run. The command line is parsed in cli.ts, and the
  * run itself is the handler in run.ts.
  */
 import { writeFile } from 'node:fs/promises'
@@ -59,11 +59,12 @@ async function main(): Promise<void> {
 }
 
 /**
- * Print a progress line on standard error, and only on a terminal, so a run
- * whose output is captured holds its result alone.
+ * Print a progress line on standard error, so a run whose output is captured
+ * holds its result alone. Each line says what was done, so it is printed off a
+ * terminal too, as a log of the run.
  */
 function showProgress(line: string): void {
-  if (process.stderr.isTTY) console.error(line)
+  console.error(line)
 }
 
 function printSummary(run: IndexRun, cwd: string): void {

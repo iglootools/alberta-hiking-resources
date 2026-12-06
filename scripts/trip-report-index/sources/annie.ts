@@ -155,7 +155,7 @@ interface ChannelPage {
 
 /** Rejects a 2xx body carrying an API error, so it is never cached. */
 const rejectApiError = (api: string) => (body: { readonly error?: { readonly message?: string } }) => {
-  if (body.error) throw new ApiError(api, body.error.message ?? 'unknown error')
+  if (body.error) throw new ApiError(api, body.error.message)
 }
 
 /** Every upload on the channel, oldest page first. */
