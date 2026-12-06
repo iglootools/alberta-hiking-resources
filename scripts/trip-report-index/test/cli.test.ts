@@ -38,7 +38,6 @@ describe('exitCodeFor', () => {
   it('exits 2 for a usage error and 1 for a failed run', () => {
     assert.equal(exitCodeFor(new UsageError(new TypeError('Unknown option'))), 2)
     assert.equal(exitCodeFor(new SourceChangedError('spirko', { kind: 'no-categories-matched' })), 1)
-    assert.equal(exitCodeFor(new TypeError('fetch failed')), 1)
   })
 
   it('exits 2 for a missing credential, a configuration error', () => {

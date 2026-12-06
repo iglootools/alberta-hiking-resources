@@ -204,7 +204,10 @@ standard error, and only on a terminal; a dry run's plan and the summary go to
 standard output.
 
 The task exits 0 on success, 1 when the run fails, and 2 for a usage error: an
-unknown argument, or a missing `YOUTUBE_API_KEY`.
+unknown argument, or a missing `YOUTUBE_API_KEY`. A failure the run expects,
+such as a source that changed shape or a blog that does not answer, prints what
+went wrong and how to fix it. Any other error is a bug in the script, and halts
+the run with its stack trace.
 
 The same run draws the region map the three section index pages show, from where
 the placed objectives are, and writes it as `app/assets/region-map.json` (the
@@ -243,9 +246,6 @@ nothing. Carrying on without it would be worse than stopping — the other sourc
 would scrape, every region page would be rewritten, and Annie's videos would
 quietly disappear from every one of them. A missing key is a broken refresh, not
 a smaller one.
-
-`DEBUG=1` adds a stack trace, for a fault in the script rather than in the
-configuration.
 
 It is deliberately **not** part of `mise run preflight` or the build. The output
 is committed, so a blog being unreachable delays a refresh rather than breaking
