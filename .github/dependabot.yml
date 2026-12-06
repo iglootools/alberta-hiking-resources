@@ -22,8 +22,8 @@ version: 2
 # expecting HTTP 204 and `"enabled": true`. A 404 or `false` means this file is inert and
 # nothing is watching for advisories.
 #
-# uv.lock has no entry here: GitHub's dependency graph cannot parse it, so
-# workflows/uv-dependency-submission.yml submits it, and its alerts come from that.
+# GitHub's dependency graph cannot parse uv.lock, so workflows/uv-dependency-submission.yml
+# submits it; the uv entry below lets Dependabot raise the security updates its alerts call for.
 #
 # `target-branch` is deliberately absent. Pointing it at a non-default branch switches
 # security updates off for the ecosystem — the one option that silently undoes the purpose of
@@ -46,6 +46,12 @@ updates:
   # everything else; this entry exists so an action with a published advisory is not also
   # held for 14 days.
   - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0
+
+  - package-ecosystem: "uv"
     directory: "/"
     schedule:
       interval: "weekly"
