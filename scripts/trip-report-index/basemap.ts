@@ -88,7 +88,7 @@ async function readLayer(fetchText: Fetcher, layer: keyof typeof LAYERS, extent:
   const { file, minimum } = LAYERS[layer]
   const url = `${RELEASE}/${file}.geojson`
   const body = await fetchJson<{ features?: Feature[] }>(fetchText, url, (value) => {
-    if (!Array.isArray(value.features)) throw new SourceChangedError('natural-earth', `no features array at ${url}`)
+    if (!Array.isArray(value.features)) throw new SourceChangedError('natural-earth', { kind: 'not-a-list', url, field: 'features' })
   })
   const found = body.features!.filter(feature => feature.geometry
     && polygons(feature.geometry).some(polygon => polygon[0]!.some(point => inside(extent, point))))

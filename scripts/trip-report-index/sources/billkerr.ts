@@ -130,7 +130,7 @@ async function outingCategoryIds(fetchText: Fetcher): Promise<number[]> {
 
 export async function scrapeBillKerr(fetchText: Fetcher): Promise<RawReport[]> {
   const ids = await outingCategoryIds(fetchText)
-  if (ids.length === 0) throw new SourceChangedError('billkerr', 'no outing categories matched; the site has been recategorised')
+  if (ids.length === 0) throw new SourceChangedError('billkerr', { kind: 'no-categories-matched' })
 
   const posts = await readAllPages<Post>(fetchText, page =>
     `${BASE}/wp-json/wp/v2/posts?categories=${ids.join(',')}`

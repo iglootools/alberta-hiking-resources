@@ -135,7 +135,7 @@ async function writeRegionMap(paths: IndexPaths, map: RegionMap): Promise<void> 
   await mkdir(dirname(paths.mapGeojsonPath), { recursive: true })
   await writeFile(paths.mapSvgPath, `${JSON.stringify(map.svg)}\n`, 'utf8')
   await writeFile(paths.mapGeojsonPath, `${JSON.stringify(map.geojson)}\n`, 'utf8')
-  console.log(indent(`region map  ${shown(paths.mapSvgPath)}, ${shown(paths.mapGeojsonPath)}`))
+  console.log(indent(`region map  ${shown(paths.mapSvgPath, process.cwd())}, ${shown(paths.mapGeojsonPath, process.cwd())}`))
 }
 
 function printSummary(
@@ -153,7 +153,7 @@ function printSummary(
   console.log(`\n${dryRun ? '[dry-run] ' : ''}${placed} objectives placed, ${listings} listings across ${REGIONS.length} pages, `
     + `${reportCount} reports, ${result.dropped.length} out of scope.`)
   console.log(`${multiRegion} in more than one region, ${inferredOnly} placed by inference alone, `
-    + `${result.unplaced.length} unplaced — see ${shown(reviewPath)}`)
+    + `${result.unplaced.length} unplaced — see ${shown(reviewPath, process.cwd())}`)
   if (newlyUnsorted.length > 0) {
     console.log(`\n${newlyUnsorted.length} new on the catch-all page:`)
     for (const objective of newlyUnsorted) console.log(indent(objective.name))
@@ -212,7 +212,7 @@ export async function writeIndex(
   await writeRegionPages(paths.pagesDir, result, dryRun)
   if (dryRun) {
     for (const name of stale) console.log(indent(`[dry-run] Would remove stale page ${name}`))
-    console.log(indent(`[dry-run] Would write the region map to ${shown(paths.mapSvgPath)}, ${shown(paths.mapGeojsonPath)}`))
+    console.log(indent(`[dry-run] Would write the region map to ${shown(paths.mapSvgPath, process.cwd())}, ${shown(paths.mapGeojsonPath, process.cwd())}`))
   } else {
     for (const name of await pruneStalePages(paths.pagesDir, keep)) console.log(indent(`removed stale page ${name}`))
     await writeRegionMap(paths, map)

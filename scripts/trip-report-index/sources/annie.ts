@@ -17,7 +17,6 @@
  */
 import type { Fetcher } from '../fetch.ts'
 import { fetchJson } from '../fetch.ts'
-import { indent } from '../output.ts'
 import { ApiError, MissingCredentialError, SourceChangedError } from '../errors.ts'
 import type { RawReport } from '../types.ts'
 import { splitObjectives } from '../canon.ts'
@@ -165,7 +164,7 @@ export async function readUploads(fetchText: Fetcher, key: string): Promise<{ ti
     `${API}/channels?part=contentDetails&forHandle=${HANDLE}&key=${key}`, rejectApiError('YouTube channels'))
 
   const uploads = channel.items?.[0]?.contentDetails?.relatedPlaylists?.uploads
-  if (!uploads) throw new SourceChangedError('annie', `no uploads playlist for @${HANDLE}`)
+  if (!uploads) throw new SourceChangedError('annie', { kind: 'no-uploads-playlist', handle: HANDLE })
 
   const videos: { title: string, videoId: string }[] = []
   let pageToken = ''
@@ -185,23 +184,18 @@ export async function readUploads(fetchText: Fetcher, key: string): Promise<{ ti
   return videos
 }
 
+/** Where a YouTube Data API key is created. */
+const CREDENTIALS_CONSOLE = 'https://console.cloud.google.com/apis/credentials'
+
 /**
- * The API key in `env`, or a failure explaining how to get one. Read by the
- * run's preflight (`readCredentials`), so the run stops before scraping
- * anything rather than after five minutes of reading every other site.
+ * The API key in `env`, or a MissingCredentialError naming where to create
+ * one. Read by the run's preflight (`readCredentials`), so the run stops
+ * before scraping anything rather than after five minutes of reading every
+ * other site.
  */
 export function requireApiKey(env: NodeJS.ProcessEnv): string {
   const key = env.YOUTUBE_API_KEY
-  if (!key) {
-    throw new MissingCredentialError('YOUTUBE_API_KEY', [
-      'YOUTUBE_API_KEY is not set, so Annie Ouellet\'s channel cannot be read and the '
-      + 'pages would be rewritten without her videos.',
-      indent('Create a key at https://console.cloud.google.com/apis/credentials — a project, '
-        + 'the YouTube Data API v3 enabled, an API key, no billing.'),
-      indent('Then: export YOUTUBE_API_KEY=... (one run costs about 7 of the 10,000 free '
-        + 'daily quota units).')
-    ].join('\n'))
-  }
+  if (!key) throw new MissingCredentialError('YOUTUBE_API_KEY', 'annie', CREDENTIALS_CONSOLE)
   return key
 }
 

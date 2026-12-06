@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import type { SourceChangedError } from '../errors.ts'
 import { readBasemap } from '../basemap.ts'
 import { MAP_EXTENT, projection } from '../region-map.ts'
 import { stubFetcher } from './support.ts'
@@ -27,6 +28,7 @@ describe('readBasemap', () => {
 
   it('fails when a file is not a feature collection', async () => {
     await assert.rejects(readBasemap(stubFetcher(() => '{}'), MAP_EXTENT, projection()),
-      { name: 'SourceChangedError', source: 'natural-earth' })
+      (error: SourceChangedError) => error.source === 'natural-earth'
+        && error.change.kind === 'not-a-list' && error.change.field === 'features')
   })
 })

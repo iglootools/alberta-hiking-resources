@@ -17,6 +17,8 @@
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { USAGE, exitCodeFor, parseCommandLine } from './cli.ts'
+import { isIndexError } from './errors.ts'
+import { describeError, indent } from './output.ts'
 import { repoPaths, runIndex } from './run.ts'
 import { readCredentials } from './sources/index.ts'
 
@@ -41,12 +43,14 @@ async function main(): Promise<void> {
 
 /**
  * Most failures here are a missing credential or a source that changed shape —
- * things to read, not to debug — so only the message is printed. `DEBUG=1`
+ * things to read, not to debug — so only their wording is printed. `DEBUG=1`
  * restores the stack for an actual bug in the script.
  */
 await main().catch((error: unknown) => {
-  const message = error instanceof Error ? error.message : String(error)
-  console.error(`\nFailed: ${message}\n`)
+  const { summary, hints } = isIndexError(error)
+    ? describeError(error, process.cwd())
+    : { summary: error instanceof Error ? error.message : String(error), hints: [] }
+  console.error(['', `Failed: ${summary}`, ...hints.map(hint => indent(hint)), ''].join('\n'))
   if (process.env.DEBUG && error instanceof Error) console.error(error.stack)
   process.exit(exitCodeFor(error))
 })

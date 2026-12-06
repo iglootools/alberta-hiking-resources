@@ -67,7 +67,7 @@ describe('readCredentials', () => {
   })
 
   it('fails naming the missing variable', () => {
-    assert.throws(() => readCredentials({}), { name: 'MissingCredentialError', variable: 'YOUTUBE_API_KEY' })
+    assert.throws(() => readCredentials({}), { name: 'MissingCredentialError', variable: 'YOUTUBE_API_KEY', source: 'annie' })
   })
 })
 

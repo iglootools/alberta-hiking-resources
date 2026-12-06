@@ -39,7 +39,7 @@ export interface WordPressPost {
  */
 export function expectArray(url: string, source = url): (value: unknown) => void {
   return (value) => {
-    if (!Array.isArray(value)) throw new SourceChangedError(source, `expected a JSON array at ${url}`)
+    if (!Array.isArray(value)) throw new SourceChangedError(source, { kind: 'not-a-list', url })
   }
 }
 

@@ -34,7 +34,7 @@ describe('readAllPages', () => {
   it('fails on a response that is not a JSON array', async () => {
     await assert.rejects(
       readAllPages(stubFetcher(() => '{"code":"rest_no_route"}'), urlOf),
-      { name: 'SourceChangedError', source: urlOf(1) }
+      { name: 'SourceChangedError', source: urlOf(1), change: { kind: 'not-a-list', url: urlOf(1) } }
     )
   })
 })

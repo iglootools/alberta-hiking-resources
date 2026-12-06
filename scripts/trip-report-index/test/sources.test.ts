@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { rm } from 'node:fs/promises'
 import { after, describe, it } from 'node:test'
+import type { SourceChangedError } from '../errors.ts'
 import { readUploads, requireApiKey } from '../sources/annie.ts'
 import { objectivesOf, relatedLinks } from '../sources/anugara.ts'
 import { trailheadOf } from '../sources/ontop.ts'
@@ -21,7 +22,8 @@ describe('requireApiKey', () => {
   })
 
   it('fails naming the missing variable', () => {
-    assert.throws(() => requireApiKey({}), { name: 'MissingCredentialError', variable: 'YOUTUBE_API_KEY' })
+    assert.throws(() => requireApiKey({}),
+      { name: 'MissingCredentialError', variable: 'YOUTUBE_API_KEY', source: 'annie', obtainUrl: 'https://console.cloud.google.com/apis/credentials' })
   })
 })
 
@@ -50,7 +52,7 @@ describe('readUploads', () => {
 
   it('fails when the channel has no uploads playlist', async () => {
     await assert.rejects(readUploads(stubFetcher(() => '{"items":[]}'), 'k'),
-      { name: 'SourceChangedError', source: 'annie' })
+      { name: 'SourceChangedError', source: 'annie', change: { kind: 'no-uploads-playlist', handle: 'AnnieSteveClimbingTheRockies' } })
   })
 })
 
@@ -83,12 +85,12 @@ describe('readWordPress', () => {
 describe('category lookups', () => {
   it('fails when Bill Kerr has no outing categories left', async () => {
     await assert.rejects(scrapeBillKerr(stubFetcher(() => '[]')),
-      { name: 'SourceChangedError', source: 'billkerr' })
+      { name: 'SourceChangedError', source: 'billkerr', change: { kind: 'no-categories-matched' } })
   })
 
   it('fails when a Coast Backcountry category has gone', async () => {
     await assert.rejects(scrapeCoastBackcountry(stubFetcher(() => '[]')),
-      { name: 'SourceChangedError', source: 'coastbackcountry' })
+      (error: SourceChangedError) => error.source === 'coastbackcountry' && error.change.kind === 'category-gone')
   })
 })
 

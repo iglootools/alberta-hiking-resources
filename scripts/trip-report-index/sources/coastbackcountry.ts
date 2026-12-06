@@ -50,7 +50,7 @@ async function categoryIds(fetchText: Fetcher): Promise<Map<string, number>> {
   const categories = await fetchJson<Category[]>(fetchText, url, expectArray(url, 'coastbackcountry'))
   const ids = new Map(categories.map(category => [category.slug, category.id]))
   for (const slug of [TRIPS, NOT_A_TRIP]) {
-    if (!ids.has(slug)) throw new SourceChangedError('coastbackcountry', `no "${slug}" category any more (${url})`)
+    if (!ids.has(slug)) throw new SourceChangedError('coastbackcountry', { kind: 'category-gone', category: slug, url })
   }
   return ids
 }

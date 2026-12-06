@@ -24,7 +24,9 @@ describe('parseCommandLine', () => {
   })
 
   it('rejects an unknown option rather than running for real', () => {
-    assert.throws(() => parseCommandLine(['--dryrun']), { name: 'UsageError' })
+    assert.throws(() => parseCommandLine(['--dryrun']),
+      (error: UsageError) => error.kind === 'usage'
+        && (error.cause as NodeJS.ErrnoException).code === 'ERR_PARSE_ARGS_UNKNOWN_OPTION')
   })
 
   it('rejects a positional argument', () => {
@@ -34,12 +36,12 @@ describe('parseCommandLine', () => {
 
 describe('exitCodeFor', () => {
   it('exits 2 for a usage error and 1 for a failed run', () => {
-    assert.equal(exitCodeFor(new UsageError('Unknown option')), 2)
-    assert.equal(exitCodeFor(new SourceChangedError('spirko', 'no index')), 1)
+    assert.equal(exitCodeFor(new UsageError(new TypeError('Unknown option'))), 2)
+    assert.equal(exitCodeFor(new SourceChangedError('spirko', { kind: 'no-categories-matched' })), 1)
     assert.equal(exitCodeFor(new TypeError('fetch failed')), 1)
   })
 
   it('exits 2 for a missing credential, a configuration error', () => {
-    assert.equal(exitCodeFor(new MissingCredentialError('YOUTUBE_API_KEY', 'not set')), 2)
+    assert.equal(exitCodeFor(new MissingCredentialError('YOUTUBE_API_KEY', 'annie', 'https://x.test/keys')), 2)
   })
 })
