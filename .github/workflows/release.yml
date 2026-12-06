@@ -50,7 +50,7 @@ jobs:
         uses: jdx/mise-action@2d8d4cafcbd33be2ea37d2b6f5ad595363d1f1ca # v5
         with:
           # renovate: datasource=github-releases depName=jdx/mise
-          version: 2026.11.12
+          version: 2026.12.2
           # No cache in a publishing job: a poisoned entry would build the release
           # (workflows.md › Turn the mise cache off, in iglootools/common).
           cache: false
