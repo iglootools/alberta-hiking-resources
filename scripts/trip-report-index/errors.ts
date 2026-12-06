@@ -96,25 +96,36 @@ export class InvalidJsonError extends KindedError {
   }
 }
 
+/** What a minimum guard counted; output.ts words each kind. */
+export type Counted
+  /** A source's reports. */
+  = | { readonly kind: 'reports' }
+    /** A tick-list's table rows. */
+    | { readonly kind: 'rows' }
+    /** The gazetteer's named features in one country. */
+    | { readonly kind: 'place-names', readonly country: 'canada' | 'united-states' }
+    /** A Natural Earth layer's features inside the map's extent; `file` is the layer's file name. */
+    | { readonly kind: 'map-features', readonly file: string }
+
 /**
  * A source or list yielded fewer items than its guard allows: the site has
  * almost certainly changed shape, and the fix is the parser, never the minimum.
- * `unit` names what was counted, such as `reports` or `rows`.
+ * `counted` says what was counted.
  */
 export class MinimumNotMetError extends KindedError {
   readonly kind = 'minimum-not-met'
   readonly subject: string
   readonly found: number
   readonly minimum: number
-  readonly unit: string
+  readonly counted: Counted
 
-  constructor(subject: string, found: number, minimum: number, unit: string) {
+  constructor(subject: string, found: number, minimum: number, counted: Counted) {
     super('minimum-not-met')
     this.name = 'MinimumNotMetError'
     this.subject = subject
     this.found = found
     this.minimum = minimum
-    this.unit = unit
+    this.counted = counted
   }
 }
 

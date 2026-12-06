@@ -190,7 +190,7 @@ describe('withAmericanGaps', () => {
 describe('readGazetteer', () => {
   it('fails when the API yields too few features to be real', async () => {
     await assert.rejects(readGazetteer(stubFetcher(() => '{"items":[]}')),
-      { name: 'MinimumNotMetError', subject: 'gazetteer', found: 0 })
+      { name: 'MinimumNotMetError', subject: 'gazetteer', found: 0, counted: { kind: 'place-names', country: 'canada' } })
   })
 
   it('fails when the API answers in a shape it was not written against', async () => {

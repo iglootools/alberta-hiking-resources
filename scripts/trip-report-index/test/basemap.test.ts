@@ -23,7 +23,8 @@ describe('readBasemap', () => {
   it('fails with the count when a layer has too few features in the extent', async () => {
     const fetchText = stubFetcher(url => featuresIn(url.includes('lakes') ? 2 : 5))
     await assert.rejects(readBasemap(fetchText, MAP_EXTENT, projection()),
-      { name: 'MinimumNotMetError', subject: 'natural-earth', found: 2, minimum: 5 })
+      { name: 'MinimumNotMetError', subject: 'natural-earth', found: 2, minimum: 5,
+        counted: { kind: 'map-features', file: 'ne_50m_lakes' } })
   })
 
   it('fails when a file is not a feature collection', async () => {

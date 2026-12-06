@@ -139,7 +139,7 @@ async function readList(fetchText: Fetcher, spec: ListSpec): Promise<Mark[]> {
     .map(cells => marksOfRow(cells, spec))
     .flatMap(marks => marks ? [marks] : [])
   if (rows.length < spec.minimumRows) {
-    throw new MinimumNotMetError(spec.slug, rows.length, spec.minimumRows, 'rows')
+    throw new MinimumNotMetError(spec.slug, rows.length, spec.minimumRows, { kind: 'rows' })
   }
   return rows.flat()
 }

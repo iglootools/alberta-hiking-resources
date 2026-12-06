@@ -92,7 +92,7 @@ async function scrapeAll(cacheDir: string, refresh: boolean, credentials: Creden
   for (const source of SOURCES) {
     const scraped = await source.scrape(fetchText, credentials)
     if (scraped.length < source.minimumReports) {
-      throw new MinimumNotMetError(source.id, scraped.length, source.minimumReports, 'reports')
+      throw new MinimumNotMetError(source.id, scraped.length, source.minimumReports, { kind: 'reports' })
     }
     onEvent({ kind: 'source-read', label: source.label, reportCount: scraped.length })
     reports.push(...scraped)

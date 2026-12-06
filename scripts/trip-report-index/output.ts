@@ -1,5 +1,5 @@
 import { relative } from 'node:path'
-import type { IndexError, SourceChange } from './errors.ts'
+import type { Counted, IndexError, SourceChange } from './errors.ts'
 import type { IndexStep } from './plan.ts'
 import type { IndexEvent, IndexRun } from './run.ts'
 import { REGIONS } from './regions.ts'
@@ -123,7 +123,7 @@ export function describeError(error: IndexError, cwd: string): ErrorText {
       return only(`Not JSON from ${error.url}: ${error.cause.message}`)
     case 'minimum-not-met':
       return {
-        summary: `${error.subject}: found ${error.found} ${error.unit}, expected at least ${error.minimum}.`,
+        summary: `${error.subject}: found ${error.found} ${describeCounted(error.counted)}, expected at least ${error.minimum}.`,
         hints: ['The site has probably changed shape — fix the parser rather than lowering the minimum.']
       }
     case 'page-limit':
@@ -178,5 +178,18 @@ function describeChange(change: SourceChange): string {
       return 'none of the categories it reads matched; the site has been recategorised'
     case 'no-uploads-playlist':
       return `no uploads playlist for @${change.handle}`
+  }
+}
+
+function describeCounted(counted: Counted): string {
+  switch (counted.kind) {
+    case 'reports':
+      return 'reports'
+    case 'rows':
+      return 'rows'
+    case 'place-names':
+      return counted.country === 'canada' ? 'named features' : 'named US features'
+    case 'map-features':
+      return `${counted.file} features in the map extent`
   }
 }
