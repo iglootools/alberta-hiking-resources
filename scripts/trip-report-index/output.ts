@@ -1,11 +1,17 @@
 import { relative } from 'node:path'
 import type { IndexError, SourceChange } from './errors.ts'
+import type { IndexStep } from './plan.ts'
+import type { IndexEvent, IndexRun } from './run.ts'
+import { REGIONS } from './regions.ts'
+import { SMALL_REGION_CELLS } from './run.ts'
 import { sourceLabel } from './sources/catalog.ts'
+import { isInferredOnly, isMultiRegion } from './types.ts'
 
 /**
- * Console formatting, and the wording of every failure the run reports.
- * Indentation is applied where a line is printed rather than baked into the
- * string, so the same text can be nested at any depth.
+ * Every word the indexer prints: its progress, the steps of its plan, its
+ * summary and its failures, each worded from the values run.ts and errors.ts
+ * return. Indentation is applied where a line is printed rather than baked
+ * into the string, so the same text can be nested at any depth.
  */
 
 const INDENT = '  '
@@ -17,6 +23,86 @@ export function indent(text: string, depth = 1): string {
 /** A path relative to `cwd`, so a printed path can be pasted where the command was run. */
 export function shown(path: string, cwd: string): string {
   return relative(cwd, path) || '.'
+}
+
+/** `text` labelled as what a dry run would do, rather than did. */
+export function dryRunLabel(text: string): string {
+  return `[dry-run] ${text}`
+}
+
+/** The line reporting `event`. */
+export function progressLine(event: IndexEvent, cwd: string): string {
+  switch (event.kind) {
+    case 'scrape-started':
+      return `Scraping ${event.sourceCount} sources${event.refresh ? ' (cache cleared)' : ''}…`
+    case 'source-read':
+      return counted(event.label, event.reportCount, 'reports')
+    case 'guidebooks-read':
+      return counted('Guidebook lists', event.objectiveCount, 'objectives')
+    case 'gazetteer-read':
+      return counted('Place names', event.nameCount, 'names')
+    case 'step-done':
+      return stepLine(event.step, false, cwd)
+  }
+}
+
+function counted(label: string, count: number, unit: string): string {
+  return `${label.padEnd(18)} ${String(count).padStart(5)} ${unit}`
+}
+
+/** The line for one step of the plan, as carried out or, with `dryRun`, as it would be. */
+export function stepLine(step: IndexStep, dryRun: boolean, cwd: string): string {
+  switch (step.kind) {
+    case 'write-page':
+      return dryRun
+        ? dryRunLabel(`Would write ${step.name} (${step.objectiveCount} objectives)`)
+        : `${String(step.objectiveCount).padStart(5)}  ${step.name}`
+    case 'remove-stale-page':
+      return dryRun ? dryRunLabel(`Would remove stale page ${step.name}`) : `removed stale page ${step.name}`
+    case 'write-map': {
+      const files = `${shown(step.svgPath, cwd)}, ${shown(step.geojsonPath, cwd)}`
+      return dryRun ? dryRunLabel(`Would write the region map to ${files}`) : `region map  ${files}`
+    }
+  }
+}
+
+/** One paragraph of the summary: its lines, then the items listed under them. */
+export interface Paragraph {
+  readonly lines: readonly string[]
+  readonly items: readonly string[]
+}
+
+/** The summary of a finished run, pointing at the review worksheet at `reviewPath`. */
+export function summary(run: IndexRun, reviewPath: string, cwd: string): Paragraph[] {
+  const { result, reportCount, newlyUnsorted, map, dryRun } = run
+  const listings = [...result.byRegion.values()].reduce((sum, list) => sum + list.length, 0)
+  const placed = result.objectives.length - result.unplaced.length
+  const multiRegion = result.objectives.filter(isMultiRegion).length
+  const inferredOnly = result.objectives.filter(isInferredOnly).length
+  const totals = `${placed} objectives placed, ${listings} listings across ${REGIONS.length} pages, `
+    + `${reportCount} reports, ${result.dropped.length} out of scope.`
+  const paragraphs: Paragraph[] = [{
+    lines: [
+      dryRun ? dryRunLabel(totals) : totals,
+      `${multiRegion} in more than one region, ${inferredOnly} placed by inference alone, `
+      + `${result.unplaced.length} unplaced — see ${shown(reviewPath, cwd)}`
+    ],
+    items: []
+  }]
+  if (newlyUnsorted.length > 0) {
+    paragraphs.push({
+      lines: [`${newlyUnsorted.length} new on the catch-all page:`],
+      items: newlyUnsorted.map(objective => objective.name)
+    })
+  }
+  if (map.smallRegions.length > 0) {
+    paragraphs.push({
+      lines: [`Drawn in fewer than ${SMALL_REGION_CELLS} cells on the region map, mostly because their `
+        + 'objectives are shared with a neighbour:'],
+      items: map.smallRegions
+    })
+  }
+  return paragraphs
 }
 
 /** A failure as worded for the user: what went wrong, then how to fix it, one line each. */

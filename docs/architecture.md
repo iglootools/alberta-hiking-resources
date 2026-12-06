@@ -122,35 +122,45 @@ and why it places objectives the way it does is in ADR-007, ADR-009 and ADR-011.
 ### How a run flows
 
 ```text
-main.ts ── cli.ts (arguments, exit codes)
+main.ts ── cli.ts (arguments, exit codes), output.ts (every printed word)
    │
-   └─ run.ts: checks.ts first, then read, then write
-        │
-        ├─ read   sources/<id>.ts ─┐
-        │         guidebooks.ts ───┼─ through fetch.ts (cached HTTP)
-        │         gazetteer.ts ────┘
-        │
-        ├─ place  build.ts ── inference.ts ── build.ts again → BuildResult
-        │
-        └─ write  render.ts + pages.ts ───→ content/…/3.trip-reports/*.md
-                  region-map.ts + basemap.ts → app/assets/region-map.json,
-                                               public/region-map/regions.geojson
-                  review.ts ────────────────→ trip-report-review.md (not committed)
+   ├─ run.ts: checks.ts first, then read, then plan, then carry out
+   │    │
+   │    ├─ read   sources/<id>.ts ─┐
+   │    │         guidebooks.ts ───┼─ through fetch.ts (cached HTTP)
+   │    │         gazetteer.ts ────┘
+   │    │
+   │    ├─ place  build.ts ── inference.ts ── build.ts again → BuildResult
+   │    │         region-map.ts + basemap.ts → the map's data
+   │    │
+   │    ├─ plan   plan.ts + render.ts + pages.ts → the steps (skipped as such
+   │    │         by a dry run, which stops here)
+   │    │
+   │    └─ write  the steps ─→ content/…/3.trip-reports/*.md,
+   │                           app/assets/region-map.json,
+   │                           public/region-map/regions.geojson
+   │
+   └─ review.ts ─────────────→ trip-report-review.md (not committed)
 ```
 
 Everything that can fail runs before the first write, so a failed run leaves
-the committed output whole.
+the committed output whole. `run.ts` is the handler: it prints nothing, sends
+its progress to a callback as values, and returns what it read with the plan
+it carried out, or in a dry run only decided. `main.ts` prints them as
+`output.ts` words them, and writes the review worksheet, which a dry run writes
+too: it is the run's report, not a change to the site.
 
 ### Modules
 
 | Group | Modules | Role |
 | --- | --- | --- |
-| Entry | `main.ts`, `cli.ts`, `run.ts` | Read argv and the environment, parse options, orchestrate one run |
+| Entry | `main.ts`, `cli.ts` | Read argv, the environment and the clock, parse options, print, write the review worksheet, pick the exit code |
+| Handler | `run.ts`, `plan.ts` | Run one index: check, read, decide the plan (`plan.ts`, pure), carry it out, return the result |
 | Edges | `fetch.ts`, `pages.ts`, `checks.ts` | The HTTP cache, the page files, the consistency checks on hand-written content |
 | Sources | `sources/index.ts`, `sources/catalog.ts`, `sources/<id>.ts`, `sources/wordpress.ts`, `sources/selfhosted-wordpress.ts` | The registry; what the core knows of each source; one adapter per blog; the two WordPress readers adapters share |
 | Reference data | `guidebooks.ts`, `gazetteer.ts`, `basemap.ts` | The tick-lists, the place names, the Natural Earth basemap |
 | Core | `types.ts`, `regions.ts`, `sections.ts`, `canon.ts`, `areas.ts`, `html.ts`, `curation.ts`, `stated.ts`, `build.ts`, `inference.ts`, `geo.ts`, `region-map.ts` | Pure functions over the values the edges read |
-| Output | `render.ts`, `review.ts`, `output.ts`, `errors.ts` | Page Markdown, the curation worksheet, console formatting and the wording of every error, the typed errors as kinds and fields |
+| Output | `render.ts`, `review.ts`, `output.ts`, `errors.ts` | Page Markdown, the curation worksheet, every printed word (progress, steps, summary, errors), the typed errors as kinds and fields |
 
 The rules the layout keeps:
 
@@ -167,6 +177,8 @@ The rules the layout keeps:
 - **The core reads no ambient state.** Paths, options, credentials, the clock
   and the fetcher are parameters, filled in by `main.ts` and `run.ts`; tests
   pass their own.
+- **Only `main.ts` prints, and only `output.ts` words.** The handler and the
+  core return values and typed errors, so a reworded line breaks no test.
 - **Adapters reach the network only through the `Fetcher` they are given**,
   and parse JSON through `fetchJson`, so a body is cached only once it is
   accepted.

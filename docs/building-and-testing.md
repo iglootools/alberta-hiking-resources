@@ -193,7 +193,10 @@ and
 [ADR-009](architecture-decision-record.md#adr-009--empty-the-catch-all-page-from-evidence-the-sources-already-publish).
 `--dry-run` (`-n`; `--review-only` is kept as an alias) runs everything a real
 run does, the consistency checks and the basemap read included, and reports
-what would change without touching any page. The consistency checks run before
+what would change without touching any page. It reports the same plan of
+steps a real run carries out, labelled `[dry-run] Would …`, and still writes
+the review worksheet below, since that is the run's report rather than a change
+to the site. The consistency checks run before
 the scrape, so a run that would fail them stops before fetching anything.
 
 The task exits 0 on success, 1 when the run fails, and 2 for a usage error: an
