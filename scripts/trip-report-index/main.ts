@@ -13,8 +13,10 @@
  * This file is the command line's edge: it reads the command line, the
  * environment, the clock and the repository's location, prints the run's
  * progress, steps and summary as output.ts words them, writes the review
- * worksheet, and reports a failure with its exit code. The command line is
- * parsed in cli.ts, and the run itself is the handler in run.ts.
+ * worksheet, and reports a failure with its exit code. The result (a dry run's
+ * plan and the summary) goes to standard output; progress goes to standard
+ * error, and only on a terminal. The command line is parsed in cli.ts, and the
+ * run itself is the handler in run.ts.
  */
 import { writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -48,12 +50,20 @@ async function main(): Promise<void> {
   const startedAt = new Date()
   const cwd = process.cwd()
   const run = await runIndex(repoPaths(REPO), { refresh: command.refresh, dryRun: command.dryRun, credentials },
-    event => console.log(event.kind === 'scrape-started' ? progressLine(event, cwd) : indent(progressLine(event, cwd))))
+    event => showProgress(event.kind === 'scrape-started' ? progressLine(event, cwd) : indent(progressLine(event, cwd))))
   if (run.dryRun) {
     for (const step of run.plan.steps) console.log(indent(stepLine(step, true, cwd)))
   }
   await writeFile(REVIEW_PATH, renderReview(run.result, startedAt, { newlyUnsorted: run.newlyUnsorted }), 'utf8')
   printSummary(run, cwd)
+}
+
+/**
+ * Print a progress line on standard error, and only on a terminal, so a run
+ * whose output is captured holds its result alone.
+ */
+function showProgress(line: string): void {
+  if (process.stderr.isTTY) console.error(line)
 }
 
 function printSummary(run: IndexRun, cwd: string): void {
