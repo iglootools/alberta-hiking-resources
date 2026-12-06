@@ -1,14 +1,19 @@
 /**
- * One run of the trip report index: scrape every source, place the objectives,
- * write the region pages and the region map, and write the review worksheet.
+ * The handler for one run of the trip report index: check the hand-written
+ * content, scrape every source, place the objectives, draw the region map,
+ * decide what to change (plan.ts), and carry it out.
  *
- * Every path the run reads or writes is in `IndexPaths`, and every choice the
- * command line makes is in `RunOptions`, so a test can run any part of it
- * against a temporary tree. main.ts is the entry point that fills both in.
+ * It prints nothing and words nothing. Its progress goes to the `onEvent`
+ * callback as values, and it returns what it read and the plan it carried out,
+ * or with `dryRun` merely decided; main.ts words both and writes the review
+ * worksheet. Every path the run reads or writes is in `IndexPaths`, and every
+ * choice the command line makes is in `RunOptions`, so a test can run any part
+ * of it against a temporary tree.
  */
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, unlink, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { Gazetteer } from './gazetteer.ts'
+import type { IndexPlan, IndexStep } from './plan.ts'
 import type { BuildResult, Objective } from './types.ts'
 import { buildObjectives } from './build.ts'
 import { checkIndexLinks, checkMirroredSections } from './checks.ts'
@@ -17,17 +22,15 @@ import { clearCache, createFetcher } from './fetch.ts'
 import { readGazetteer } from './gazetteer.ts'
 import { readGuidebooks } from './guidebooks.ts'
 import { inferRegions } from './inference.ts'
-import { indent, shown } from './output.ts'
 import { readBasemap } from './basemap.ts'
-import { GENERATED_PAGES, INDEX_PAGE, findStalePages, previouslyUnsorted, pruneStalePages, writeRegionPages } from './pages.ts'
+import { GENERATED_PAGES, INDEX_PAGE, findStalePages, previouslyUnsorted } from './pages.ts'
+import { planIndex } from './plan.ts'
 import { MAP_EXTENT, cellCount, dropIsolated, geoFeatures, mapPoints, projection, rasterize, svgRegion } from './region-map.ts'
 import { REGIONS, UNSORTED } from './regions.ts'
 import { ACCOMMODATION, TRIP_REPORTS, WEATHER } from './sections.ts'
-import { isInferredOnly, isMultiRegion } from './types.ts'
 import type { Credentials } from './sources/index.ts'
 import { SOURCES } from './sources/index.ts'
 import { entryName } from './render.ts'
-import { renderReview } from './review.ts'
 
 /** Where a run reads and writes. */
 export interface IndexPaths {
@@ -39,7 +42,6 @@ export interface IndexPaths {
    */
   readonly mirroredSections: readonly string[]
   readonly cacheDir: string
-  readonly reviewPath: string
   /**
    * The SVG map's data is imported by its component, so it is bundled and
    * prerendered with the page. The GeoJSON is only fetched by the MapLibre
@@ -55,7 +57,6 @@ export function repoPaths(repo: string): IndexPaths {
     pagesDir: join(repo, 'content', ...TRIP_REPORTS.dir),
     mirroredSections: [WEATHER, ACCOMMODATION].map(section => join(repo, 'content', ...section.dir)),
     cacheDir: join(repo, 'node_modules', '.cache', 'trip-report-index'),
-    reviewPath: join(repo, 'trip-report-review.md'),
     mapSvgPath: join(repo, 'app', 'assets', 'region-map.json'),
     mapGeojsonPath: join(repo, 'public', 'region-map', 'regions.geojson')
   }
@@ -64,18 +65,26 @@ export function repoPaths(repo: string): IndexPaths {
 export interface RunOptions {
   /** Discard the HTTP cache and re-read every source. */
   readonly refresh: boolean
-  /** Report what would change, labelled `[dry-run]`, writing only the review worksheet. */
+  /** Decide what would change, and change nothing. */
   readonly dryRun: boolean
-  /** When the run started, as dated in the review worksheet. */
-  readonly startedAt: Date
   /** Read by the entry point before the run, so a missing one stops it before any request. */
   readonly credentials: Credentials
 }
 
-/** A region drawn in fewer cells than this is hard to find or click on the map, and is reported. */
-const SMALL_REGION_CELLS = 20
+/** The progress of a run, as it happens. A real run also reports each step once carried out. */
+export type IndexEvent
+  = | { readonly kind: 'scrape-started', readonly sourceCount: number, readonly refresh: boolean }
+    | { readonly kind: 'source-read', readonly label: string, readonly reportCount: number }
+    | { readonly kind: 'guidebooks-read', readonly objectiveCount: number }
+    | { readonly kind: 'gazetteer-read', readonly nameCount: number }
+    | { readonly kind: 'step-done', readonly step: IndexStep }
 
-async function scrapeAll(cacheDir: string, refresh: boolean, credentials: Credentials) {
+export type OnEvent = (event: IndexEvent) => void
+
+/** A region drawn in fewer cells than this is hard to find or click on the map, and is reported. */
+export const SMALL_REGION_CELLS = 20
+
+async function scrapeAll(cacheDir: string, refresh: boolean, credentials: Credentials, onEvent: OnEvent) {
   if (refresh) await clearCache(cacheDir)
   const fetchText = createFetcher(cacheDir)
 
@@ -85,7 +94,7 @@ async function scrapeAll(cacheDir: string, refresh: boolean, credentials: Creden
     if (scraped.length < source.minimumReports) {
       throw new MinimumNotMetError(source.id, scraped.length, source.minimumReports, 'reports')
     }
-    console.log(indent(`${source.label.padEnd(18)} ${String(scraped.length).padStart(5)} reports`))
+    onEvent({ kind: 'source-read', label: source.label, reportCount: scraped.length })
     reports.push(...scraped)
   }
   return reports
@@ -131,40 +140,6 @@ async function drawRegionMap(cacheDir: string, result: BuildResult, gazetteer: G
   return { svg, geojson, smallRegions }
 }
 
-async function writeRegionMap(paths: IndexPaths, map: RegionMap): Promise<void> {
-  await mkdir(dirname(paths.mapGeojsonPath), { recursive: true })
-  await writeFile(paths.mapSvgPath, `${JSON.stringify(map.svg)}\n`, 'utf8')
-  await writeFile(paths.mapGeojsonPath, `${JSON.stringify(map.geojson)}\n`, 'utf8')
-  console.log(indent(`region map  ${shown(paths.mapSvgPath, process.cwd())}, ${shown(paths.mapGeojsonPath, process.cwd())}`))
-}
-
-function printSummary(
-  reviewPath: string,
-  result: BuildResult,
-  reportCount: number,
-  newlyUnsorted: readonly Objective[],
-  smallOnMap: readonly string[],
-  dryRun: boolean
-): void {
-  const listings = [...result.byRegion.values()].reduce((sum, list) => sum + list.length, 0)
-  const placed = result.objectives.length - result.unplaced.length
-  const multiRegion = result.objectives.filter(isMultiRegion).length
-  const inferredOnly = result.objectives.filter(isInferredOnly).length
-  console.log(`\n${dryRun ? '[dry-run] ' : ''}${placed} objectives placed, ${listings} listings across ${REGIONS.length} pages, `
-    + `${reportCount} reports, ${result.dropped.length} out of scope.`)
-  console.log(`${multiRegion} in more than one region, ${inferredOnly} placed by inference alone, `
-    + `${result.unplaced.length} unplaced — see ${shown(reviewPath, process.cwd())}`)
-  if (newlyUnsorted.length > 0) {
-    console.log(`\n${newlyUnsorted.length} new on the catch-all page:`)
-    for (const objective of newlyUnsorted) console.log(indent(objective.name))
-  }
-  if (smallOnMap.length > 0) {
-    console.log(`\nDrawn in fewer than ${SMALL_REGION_CELLS} cells on the region map, mostly because their `
-      + 'objectives are shared with a neighbour:')
-    for (const regionId of smallOnMap) console.log(indent(regionId))
-  }
-}
-
 /** What the sources yield once placed and drawn: everything the run writes, not yet written. */
 export interface IndexBuild {
   readonly reportCount: number
@@ -173,14 +148,14 @@ export interface IndexBuild {
 }
 
 /** Reads every source and reference list, places the objectives and draws the map. Writes nothing. */
-async function readIndex(cacheDir: string, { refresh, credentials }: RunOptions): Promise<IndexBuild> {
-  console.log(`Scraping ${SOURCES.length} sources${refresh ? ' (cache cleared)' : ''}…`)
-  const reports = await scrapeAll(cacheDir, refresh, credentials)
+async function readIndex(cacheDir: string, { refresh, credentials }: RunOptions, onEvent: OnEvent): Promise<IndexBuild> {
+  onEvent({ kind: 'scrape-started', sourceCount: SOURCES.length, refresh })
+  const reports = await scrapeAll(cacheDir, refresh, credentials, onEvent)
 
   const guidebooks = await readGuidebooks(createFetcher(cacheDir))
-  console.log(indent(`${'Guidebook lists'.padEnd(18)} ${String(guidebooks.entries.size).padStart(5)} objectives`))
+  onEvent({ kind: 'guidebooks-read', objectiveCount: guidebooks.entries.size })
   const gazetteer = await readGazetteer(createFetcher(cacheDir))
-  console.log(indent(`${'Place names'.padEnd(18)} ${String(gazetteer.size).padStart(5)} names`))
+  onEvent({ kind: 'gazetteer-read', nameCount: gazetteer.size })
 
   // Twice: inference reads where the first build placed things, and the second
   // lists every objective under every region a stated or inferred signal names.
@@ -189,10 +164,35 @@ async function readIndex(cacheDir: string, { refresh, credentials }: RunOptions)
   return { reportCount: reports.length, result, map: await drawRegionMap(cacheDir, result, gazetteer) }
 }
 
+/** What a run read, and what it changed or, in a dry run, would change. */
+export interface IndexRun extends IndexBuild {
+  readonly dryRun: boolean
+  /** Every step, carried out in order unless `dryRun`. A step that fails throws, so none here failed. */
+  readonly plan: IndexPlan
+  /** The objectives on the catch-all page that the page this run replaces did not list. */
+  readonly newlyUnsorted: readonly Objective[]
+}
+
+/** Carries out one step of the plan. */
+async function carryOut(step: IndexStep): Promise<void> {
+  switch (step.kind) {
+    case 'write-page':
+      await mkdir(dirname(step.path), { recursive: true })
+      await writeFile(step.path, step.content, 'utf8')
+      return
+    case 'remove-stale-page':
+      await unlink(step.path)
+      return
+    case 'write-map':
+      await mkdir(dirname(step.geojsonPath), { recursive: true })
+      await writeFile(step.svgPath, step.svg, 'utf8')
+      await writeFile(step.geojsonPath, step.geojson, 'utf8')
+  }
+}
+
 /**
- * Writes the region pages, prunes the stale ones and writes the map, or with
- * `dryRun` only names the pages; then writes the review worksheet and
- * prints the summary.
+ * Plans the region pages, the stale pages' removal and the map from `build`,
+ * then carries the plan out, unless `dryRun`.
  *
  * Fails with UnknownPagesError before writing anything when the pages folder
  * holds a page the indexer did not generate, so a failure leaves the committed
@@ -200,30 +200,28 @@ async function readIndex(cacheDir: string, { refresh, credentials }: RunOptions)
  */
 export async function writeIndex(
   paths: IndexPaths,
-  { reportCount, result, map }: IndexBuild,
-  { dryRun, startedAt }: Pick<RunOptions, 'dryRun' | 'startedAt'>
-): Promise<void> {
-  const keep = new Set(GENERATED_PAGES)
-  const stale = await findStalePages(paths.pagesDir, keep)
+  build: IndexBuild,
+  dryRun: boolean,
+  onEvent: OnEvent = () => {}
+): Promise<IndexRun> {
+  const stalePages = await findStalePages(paths.pagesDir, new Set(GENERATED_PAGES))
   // Read before the pages are rewritten: this is the page the run replaces.
   const before = await previouslyUnsorted(paths.pagesDir)
-  const newlyUnsorted = result.unplaced.filter(objective => !before.has(entryName(objective)))
+  const newlyUnsorted = build.result.unplaced.filter(objective => !before.has(entryName(objective)))
 
-  await writeRegionPages(paths.pagesDir, result, dryRun)
-  if (dryRun) {
-    for (const name of stale) console.log(indent(`[dry-run] Would remove stale page ${name}`))
-    console.log(indent(`[dry-run] Would write the region map to ${shown(paths.mapSvgPath, process.cwd())}, ${shown(paths.mapGeojsonPath, process.cwd())}`))
-  } else {
-    for (const name of await pruneStalePages(paths.pagesDir, keep)) console.log(indent(`removed stale page ${name}`))
-    await writeRegionMap(paths, map)
+  const plan = planIndex({ ...paths, result: build.result, map: build.map, stalePages })
+  if (!dryRun) {
+    for (const step of plan.steps) {
+      await carryOut(step)
+      onEvent({ kind: 'step-done', step })
+    }
   }
-
-  await writeFile(paths.reviewPath, renderReview(result, startedAt, { newlyUnsorted }), 'utf8')
-  printSummary(paths.reviewPath, result, reportCount, newlyUnsorted, map.smallRegions, dryRun)
+  return { ...build, dryRun, plan, newlyUnsorted }
 }
 
 /**
- * Runs the index once, printing its progress and summary.
+ * Runs the index once, reporting its progress to `onEvent`, and returns what
+ * it read and planned.
  *
  * Everything that can fail runs before the first write, in dry-run mode
  * too: the consistency checks before the scrape, since they read only REGIONS
@@ -234,7 +232,7 @@ export async function writeIndex(
  * Throws the typed errors in errors.ts for a source that changed shape or a
  * failed consistency check; main.ts reports them.
  */
-export async function runIndex(paths: IndexPaths, options: RunOptions): Promise<void> {
+export async function runIndex(paths: IndexPaths, options: RunOptions, onEvent: OnEvent = () => {}): Promise<IndexRun> {
   await checkConsistency(paths)
-  await writeIndex(paths, await readIndex(paths.cacheDir, options), options)
+  return writeIndex(paths, await readIndex(paths.cacheDir, options, onEvent), options.dryRun, onEvent)
 }

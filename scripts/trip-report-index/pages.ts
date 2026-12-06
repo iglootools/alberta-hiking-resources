@@ -1,17 +1,16 @@
 /**
  * The region pages as files: their names, the catch-all page the run replaces,
- * writing them and pruning what no region produced.
+ * and the generated pages no region produces any more. plan.ts decides what to
+ * write and remove, and run.ts carries it out.
  *
  * The pages directory is a parameter so a test can point every function here at
  * a temporary tree.
  */
-import { mkdir, readFile, readdir, unlink, writeFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { BuildResult } from './types.ts'
 import { UnknownPagesError } from './errors.ts'
-import { indent } from './output.ts'
 import { REGIONS, UNSORTED } from './regions.ts'
-import { entryNames, renderRegionPage } from './render.ts'
+import { entryNames } from './render.ts'
 
 /** The index page is written by hand; the script owns every other page here. */
 export const INDEX_PAGE = '01.index.md'
@@ -78,36 +77,4 @@ export async function findStalePages(pagesDir: string, keep: ReadonlySet<string>
   }
   if (handWritten.length > 0) throw new UnknownPagesError(pagesDir, handWritten)
   return candidates
-}
-
-/** Deletes the stale generated pages in `pagesDir` (see findStalePages) and returns their names. */
-export async function pruneStalePages(pagesDir: string, keep: ReadonlySet<string>): Promise<string[]> {
-  const stale = await findStalePages(pagesDir, keep)
-  for (const name of stale) await unlink(join(pagesDir, name))
-  return stale
-}
-
-/**
- * Writes one page per region, then the catch-all page last. The catch-all is
- * not a region: the weather and accommodation sections mirror REGIONS, and
- * asking them to carry a forecast for "unsorted" would make no sense.
- *
- * Returns the page names, written or (with `dryRun`) merely planned.
- */
-export async function writeRegionPages(pagesDir: string, result: BuildResult, dryRun: boolean): Promise<string[]> {
-  const pages = [
-    ...REGIONS.map(region => ({ region, objectives: result.byRegion.get(region.id) ?? [] })),
-    { region: UNSORTED, objectives: result.unplaced }
-  ].map((page, index) => ({ ...page, name: GENERATED_PAGES[index]! }))
-
-  if (!dryRun) await mkdir(pagesDir, { recursive: true })
-  for (const { region, objectives, name } of pages) {
-    if (dryRun) {
-      console.log(indent(`[dry-run] Would write ${name} (${objectives.length} objectives)`))
-      continue
-    }
-    await writeFile(join(pagesDir, name), renderRegionPage(region, objectives), 'utf8')
-    console.log(indent(`${String(objectives.length).padStart(5)}  ${name}`))
-  }
-  return pages.map(page => page.name)
 }
