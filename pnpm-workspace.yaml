@@ -61,7 +61,7 @@
 overrides:
   mdast-util-to-markdown: 2.1.2
   archiver>readdir-glob: ^4.0.0
-  engine.io-client>ws: ^8.23.0
+  engine.io-client>ws: ^8.23.1
 
 allowBuilds:
   "@parcel/watcher": false
