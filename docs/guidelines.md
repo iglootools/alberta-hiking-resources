@@ -40,11 +40,13 @@ Read the linked document in full before changing files under these paths.
 This is not a Python project as
 [python-tooling.md](https://github.com/iglootools/common/blob/main/guidelines/project-setup/python-tooling.md)
 defines one: `pyproject.toml` only installs the iglootools command. The
-Python-only guidelines, pyright-lsp included, do not apply.
+Python-only guidelines do not apply. The ty-lsp plugin is enabled in
+[.claude/settings.json](../.claude/settings.json), as in every project, but has
+no Python of the project's own to serve.
 
-That leaves an assistant here with no language server to resolve symbols
-against. The `.mcp.json` servers ground answers about Nuxt and this app's
-resolved config instead, as
+That leaves an assistant here with no language server for the app to resolve
+symbols against. The `.mcp.json` servers ground answers about Nuxt and this
+app's resolved config instead, as
 [setup-development-environment.md](setup-development-environment.md#ai-assistant-setup-mcp)
 describes, until a Vue/TS LSP plugin becomes available at project scope.
 
