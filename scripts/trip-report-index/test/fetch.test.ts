@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readdir, rm } from 'node:fs/promises'
 import { after, describe, it } from 'node:test'
-import { createFetcher, fetchJson, fetchUnlessStatus } from '../fetch.ts'
+import { createFetcher, fetchJson, fetchUnlessStatus, userCacheDir } from '../fetch.ts'
 import { stubFetcher, tempDir } from './support.ts'
 
 describe('fetchUnlessStatus', () => {
@@ -21,6 +21,21 @@ describe('fetchUnlessStatus', () => {
       throw new TypeError('fetch failed')
     }
     await assert.rejects(fetchUnlessStatus(broken, 'https://x.test/a', 404), TypeError)
+  })
+})
+
+describe('userCacheDir', () => {
+  it('uses ~/.cache when XDG_CACHE_HOME is unset', () => {
+    assert.equal(userCacheDir('tool', {}, '/home/me'), '/home/me/.cache/alberta-hiking-resources/tool')
+  })
+
+  it('uses XDG_CACHE_HOME when it is set', () => {
+    assert.equal(userCacheDir('tool', { XDG_CACHE_HOME: '/var/cache/me' }, '/home/me'), '/var/cache/me/alberta-hiking-resources/tool')
+  })
+
+  it('ignores a relative or empty XDG_CACHE_HOME, as the specification requires', () => {
+    assert.equal(userCacheDir('tool', { XDG_CACHE_HOME: 'cache' }, '/home/me'), '/home/me/.cache/alberta-hiking-resources/tool')
+    assert.equal(userCacheDir('tool', { XDG_CACHE_HOME: '' }, '/home/me'), '/home/me/.cache/alberta-hiking-resources/tool')
   })
 })
 

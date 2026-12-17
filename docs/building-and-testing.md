@@ -179,8 +179,11 @@ mise run build-trip-index -- --dry-run # report what would change, writing no pa
 mise run build-trip-index -- --help    # every option
 ```
 
-Responses are cached under `node_modules/.cache/trip-report-index`, so iterating
-on a parser costs nothing; `--refresh` is what an actual content refresh uses. A
+Responses are cached under
+`~/.cache/alberta-hiking-resources/trip-report-index` (`$XDG_CACHE_HOME` in
+place of `~/.cache` when set), outside the checkout so that a reinstall keeps
+it and every worktree shares it. Iterating on a parser therefore costs nothing;
+`--refresh` is what an actual content refresh uses. A
 full read runs to thousands of throttled requests and takes a while. Most are
 individual reports read only because their source's index gives no region (Bob
 Spirko's and Golden Scrambles' for a locality line, Andrew Nugara's for his
