@@ -7,7 +7,7 @@
  */
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { dirname, isAbsolute, join } from 'node:path'
 import { HttpError, InvalidJsonError, RequestFailedError, RequestTimeoutError, redactKey } from './errors.ts'
 
 /**
@@ -27,8 +27,9 @@ const THROTTLE_MS = 300
  */
 const REQUEST_TIMEOUT_MS = 30_000
 
+/** Names the project, not one script: the trip report index and the station list share this fetcher. */
 const USER_AGENT
-  = 'alberta-hiking-resources trip-report indexer (+https://www.alberta-hiking-resources.org)'
+  = 'alberta-hiking-resources content scripts (+https://www.alberta-hiking-resources.org)'
 
 /**
  * Fetches a URL's body, from the cache when it holds one.
@@ -42,6 +43,23 @@ const USER_AGENT
  */
 export interface Fetcher {
   (url: string, accept?: (body: string) => void): Promise<string>
+}
+
+/**
+ * Where a script of this project caches its HTTP responses: `<name>` in the
+ * project's folder of the user's cache directory, `$XDG_CACHE_HOME` or else
+ * `~/.cache`, as the XDG Base Directory specification has it.
+ *
+ * Outside the checkout rather than under `node_modules/.cache`, because a cache
+ * there was dropped by every reinstall that cleared `node_modules` and was not
+ * shared between worktrees: each one started cold, and re-read thousands of
+ * pages from the blogs. A relative `XDG_CACHE_HOME` is ignored, as the
+ * specification says it must be.
+ */
+export function userCacheDir(name: string, env: NodeJS.ProcessEnv, home: string): string {
+  const xdg = env.XDG_CACHE_HOME
+  const root = xdg && isAbsolute(xdg) ? xdg : join(home, '.cache')
+  return join(root, 'alberta-hiking-resources', name)
 }
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))

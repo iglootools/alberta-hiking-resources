@@ -19,11 +19,13 @@
  * run itself is the handler in run.ts.
  */
 import { writeFile } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { IndexRun } from './run.ts'
 import { USAGE, exitCodeFor, parseCommandLine } from './cli.ts'
 import { isIndexError } from './errors.ts'
+import { userCacheDir } from './fetch.ts'
 import { describeError, indent, progressLine, stepLine, summary } from './output.ts'
 import { renderReview } from './review.ts'
 import { repoPaths, runIndex } from './run.ts'
@@ -49,7 +51,8 @@ async function main(): Promise<void> {
   const credentials = readCredentials(process.env)
   const startedAt = new Date()
   const cwd = process.cwd()
-  const run = await runIndex(repoPaths(REPO), { refresh: command.refresh, dryRun: command.dryRun, credentials },
+  const paths = repoPaths(REPO, userCacheDir('trip-report-index', process.env, homedir()))
+  const run = await runIndex(paths, { refresh: command.refresh, dryRun: command.dryRun, credentials },
     event => showProgress(event.kind === 'scrape-started' ? progressLine(event, cwd) : indent(progressLine(event, cwd))))
   if (run.dryRun) {
     for (const step of run.plan.steps) console.log(indent(stepLine(step, true, cwd)))

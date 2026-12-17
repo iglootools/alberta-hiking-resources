@@ -11,6 +11,7 @@
 - [Bundling icon sets](#bundling-icon-sets)
 - [Rebuilding the trip report index](#rebuilding-the-trip-report-index)
   - [Annie Ouellet's YouTube channel needs an API key](#annie-ouellets-youtube-channel-needs-an-api-key)
+- [Listing the avalanche stations](#listing-the-avalanche-stations)
 - [Dependency management](#dependency-management)
   - [Renovate and Dependabot are split by job, not by ecosystem](#renovate-and-dependabot-are-split-by-job-not-by-ecosystem)
   - [Further reading](#further-reading)
@@ -39,6 +40,7 @@ Every task, generated from mise.toml:
 | Task | What it does |
 |---|---|
 | `mise run build` | Build the Nuxt application |
+| `mise run build-avalanche-stations` | List Avalanche Canada's weather stations on the weather pages |
 | `mise run build-pages` | Build the Nuxt application for GitHub Pages deployment |
 | `mise run build-trip-index` | Rebuild the by-objective trip report index from the source blogs |
 | `mise run ci-preflight` | Install, then run preflight (what the preflight workflow runs) |
@@ -179,8 +181,11 @@ mise run build-trip-index -- --dry-run # report what would change, writing no pa
 mise run build-trip-index -- --help    # every option
 ```
 
-Responses are cached under `node_modules/.cache/trip-report-index`, so iterating
-on a parser costs nothing; `--refresh` is what an actual content refresh uses. A
+Responses are cached under
+`~/.cache/alberta-hiking-resources/trip-report-index` (`$XDG_CACHE_HOME` in
+place of `~/.cache` when set), outside the checkout so that a reinstall keeps
+it and every worktree shares it. Iterating on a parser therefore costs nothing;
+`--refresh` is what an actual content refresh uses. A
 full read runs to thousands of throttled requests and takes a while. Most are
 individual reports read only because their source's index gives no region (Bob
 Spirko's and Golden Scrambles' for a locality line, Andrew Nugara's for his
@@ -275,6 +280,31 @@ what keeps a broken parser from silently emptying a region page.
 The reasoning behind generating Markdown, and behind matching objective names
 exactly rather than fuzzily, is in
 [ADR-005](architecture-decision-record.md#adr-005--generate-the-by-objective-trip-report-index-into-markdown-and-match-objective-names-exactly).
+
+## Listing the avalanche stations
+
+Each region's weather page under
+[content/4.weather-trail-conditions/2.popular-locations/](../content/4.weather-trail-conditions/2.popular-locations/)
+ends with the automated weather stations
+[Avalanche Canada lists](https://avalanche.ca/weather/stations), each linked to
+its map at the station and to the station's own page of measurements. The block
+is generated; the rest of the page is written by hand:
+
+```bash
+mise run build-avalanche-stations              # re-read the list and rewrite the blocks
+mise run build-avalanche-stations -- --refresh # discard the cached list first
+mise run build-avalanche-stations -- --dry-run # report which pages would change
+```
+
+One request reads the whole list, cached like the trip report index's under
+`~/.cache/alberta-hiking-resources/avalanche-stations`, so `--refresh` is what
+picks up a station added since. A station goes to the region the region map
+draws around it, so rerun this after a trip report index run that redraws the
+map. A station in no region, most of the list, which reaches the Yukon and the
+Gaspésie, is listed nowhere. The script owns only what lies between the
+`BEGIN AVALANCHE STATIONS` and `END AVALANCHE STATIONS` markers; edit the page
+around them freely. Why it writes into hand-written pages is in
+[ADR-015](architecture-decision-record.md#adr-015--write-the-avalanche-stations-into-the-weather-pages-between-markers).
 
 ## Dependency management
 

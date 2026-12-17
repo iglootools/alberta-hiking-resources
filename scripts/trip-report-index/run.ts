@@ -51,12 +51,12 @@ export interface IndexPaths {
   readonly mapGeojsonPath: string
 }
 
-/** The paths of a real run, inside the repository at `repo`. */
-export function repoPaths(repo: string): IndexPaths {
+/** The paths of a real run: the repository at `repo`, and the HTTP cache at `cacheDir`. */
+export function repoPaths(repo: string, cacheDir: string): IndexPaths {
   return {
     pagesDir: join(repo, 'content', ...TRIP_REPORTS.dir),
     mirroredSections: [WEATHER, ACCOMMODATION].map(section => join(repo, 'content', ...section.dir)),
-    cacheDir: join(repo, 'node_modules', '.cache', 'trip-report-index'),
+    cacheDir,
     mapSvgPath: join(repo, 'app', 'assets', 'region-map.json'),
     mapGeojsonPath: join(repo, 'public', 'region-map', 'regions.geojson')
   }

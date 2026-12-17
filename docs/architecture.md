@@ -24,6 +24,7 @@ log of significant decisions, see
   - [How a run flows](#how-a-run-flows)
   - [Modules](#modules)
   - [Where new code goes](#where-new-code-goes)
+- [The avalanche stations: `scripts/avalanche-stations/`](#the-avalanche-stations-scriptsavalanche-stations)
 - [Initial project setup](#initial-project-setup)
 - [Divergence from the template](#divergence-from-the-template)
 <!-- tocstop -->
@@ -200,6 +201,26 @@ The rules the layout keeps:
 - **A section path or folder**: `sections.ts`.
 - **Tests**: `test/`, run by `node --test`. The doubles are in
   `test/support.ts`, passed in as parameters rather than patched.
+
+## The avalanche stations: `scripts/avalanche-stations/`
+
+A second, much smaller script of the same shape, which lists Avalanche
+Canada's weather stations on the weather pages. How to run it is in
+[building-and-testing.md](building-and-testing.md#listing-the-avalanche-stations).
+
+- `main.ts` is the entry, as in the trip report index: arguments, the
+  environment, printing, exit codes.
+- `run.ts` is the handler: it reads the list, places each station, and
+  rewrites the pages whose block changed, all read before any is written.
+- `stations.ts` parses the list from the page's `__NEXT_DATA__` script;
+  `placement.ts` puts a station in the region whose shape in
+  `public/region-map/regions.geojson` holds it; `render.ts` writes the block
+  and splices it between its markers. All three are pure.
+
+It reuses the trip report index's cached fetcher (`fetch.ts`), its regions and
+section paths, and its fetch errors' wording, by importing them, rather than
+holding copies. Its tests are in `scripts/avalanche-stations/test/`. The block
+renders through the `AvalancheStations` content component.
 
 ## Initial project setup
 
