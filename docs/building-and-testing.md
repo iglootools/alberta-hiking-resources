@@ -15,7 +15,6 @@
 - [Dependency management](#dependency-management)
   - [Renovate and Dependabot are split by job, not by ecosystem](#renovate-and-dependabot-are-split-by-job-not-by-ecosystem)
   - [Further reading](#further-reading)
-- [Testing notes](#testing-notes)
 <!-- tocstop -->
 
 ## Task reference
@@ -71,6 +70,7 @@ Every task, generated from mise.toml:
 | `mise run lint-taskdocs` | Check that regenerating the task reference in docs/building-and-testing.md changes nothing (fix with `mise run taskdocs`) |
 | `mise run lint-toc` | Check that regenerating the tables of contents in the Markdown changes nothing (fix with `mise run toc`) |
 | `mise run lint-typecheck` | Type-check with the package.json typecheck script |
+| `mise run lint-workflows` | Check that regenerating the workflows generated from iglootools/common's templates changes nothing (fix with `mise run workflows`) |
 | `mise run lock` | Regenerate every lock file |
 | `mise run lock-mise` | Regenerate mise.lock from mise.toml |
 | `mise run lock-pnpm` | Regenerate pnpm-lock.yaml from package.json |
@@ -85,6 +85,7 @@ Every task, generated from mise.toml:
 | `mise run test` | Run every test |
 | `mise run test-pnpm` | Run the package.json test script |
 | `mise run toc` | Regenerate the tables of contents in the Markdown |
+| `mise run workflows` | Regenerate the workflows generated from iglootools/common's templates |
 
 <!-- END TASKS -->
 
@@ -110,18 +111,8 @@ mise run fmt       # fix what the formatters can, then re-run the lint that fail
 mise run test        # pnpm test: node --test over the *.test.ts files
 ```
 
-The tests cover the trip report index under
-[scripts/trip-report-index/test/](../scripts/trip-report-index/test/), and
-mostly its failure paths: a scrape that degrades quietly is the failure that
-matters there, and it is the one a normal run cannot show. They use Node's
-built-in runner, so they add no dependency, and they never touch the network.
-Every collaborator a test needs to replace — the HTTP client, the clock, the
-environment, the directories — is a parameter, so tests pass a stub in rather
-than patching a module, and assert on the fields of the typed errors in
-[errors.ts](../scripts/trip-report-index/errors.ts) rather than on message text.
-
-The app and the server have tests too (`app/**/*.test.ts` and
-`server/**/*.test.ts`), run by the same runner in the same `mise run test`.
+What the tests cover, what they are built from and what is checked by hand are
+in [guidelines/testing.md](guidelines/testing.md).
 
 ## Building
 
@@ -354,8 +345,3 @@ See also the shared
 [GitHub Workflows guidelines](https://github.com/iglootools/common/blob/main/guidelines/project-setup/workflows.md)
 for the `workflow_dispatch`, lockable-mise-backend, and `timeout-minutes` rules
 the workflows here follow.
-
-## Testing notes
-
-See [testing-notes.md](testing-notes.md) for manually validating Open Graph
-images, the sitemap, and `robots.txt`.

@@ -9,7 +9,7 @@ requires-python = ">=3.15.2,<3.16"
 
 [dependency-groups]
 dev = [
-  "iglootools @ git+https://github.com/iglootools/common@v4.8.0",
+  "iglootools @ git+https://github.com/iglootools/common@v5.0.0",
 ]
 
 # A virtual project: uv installs the dependency group, and builds nothing from this one.
@@ -28,6 +28,11 @@ lint-exclude = ["content/**"]
 # What users read: a change to it is a feat: or a fix:, never a docs: (git.md in
 # iglootools/common).
 published = ["content/**"]
+
+[tool.iglootools.workflows]
+# check-links.yml checks docs/ only, which the generated caller cannot (the exception in
+# docs/guidelines.md).
+hand-written = ["check-links.yml"]
 
 [tool.iglootools.tasks]
 # A page that fails to build is a broken page, so the build is a check.

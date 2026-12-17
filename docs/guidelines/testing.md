@@ -1,17 +1,62 @@
-# Testing Notes
+# Testing
 
-Manual checks for the SEO / social-preview surface area.
+How Alberta Hiking Resources is tested: what the suite covers, what the tests
+are built from, and what is checked by hand. Read it before changing a
+`*.test.ts` file or `scripts/trip-report-index/test/support.ts`, or adding a
+parameter a test needs to control. The shared rules are
+[testing.md](https://github.com/iglootools/common/blob/main/guidelines/coding/testing.md);
+how to run the tests is in
+[building-and-testing.md › Tests](../building-and-testing.md#tests).
 
 <!-- toc -->
 **On this page**
 
-- [Open Graph images](#open-graph-images)
+- [Suites](#suites)
+- [Building blocks](#building-blocks)
+- [Manual testing](#manual-testing)
+  - [Open Graph images](#open-graph-images)
   - [Regenerating the landing page OG image](#regenerating-the-landing-page-og-image)
   - [Validating OG image rendering](#validating-og-image-rendering)
-- [Sitemap and robots.txt](#sitemap-and-robotstxt)
+  - [Sitemap and robots.txt](#sitemap-and-robotstxt)
 <!-- tocstop -->
 
-## Open Graph images
+## Suites
+
+There is one suite, run by `mise run test` with Node's built-in test runner, so
+it adds no dependency. It never touches the network.
+
+| Paths | Holds |
+|---|---|
+| `scripts/trip-report-index/test/` | the trip report index, mostly its failure paths: a scrape that degrades quietly is the failure that matters there, and the one a normal run cannot show |
+| `scripts/avalanche-stations/test/` | the avalanche station list: parsing it, placing each station in a region, and writing the block into the weather pages |
+| `app/**/*.test.ts` | the app's utilities |
+| `server/**/*.test.ts` | the server's utilities, such as the MCP pages |
+
+## Building blocks
+
+Test without patching, with the first that fits, in the order
+[testing.md › Control what a test needs](https://github.com/iglootools/common/blob/main/guidelines/coding/testing.md#control-what-a-test-needs-with-a-decider-a-fake-or-a-cheap-real-resource)
+sets:
+
+- **Parameters**: every collaborator a test replaces, such as the HTTP client,
+  the clock, the environment, the directories or a content query, is a
+  parameter. A test passes a stub in rather than patching a module.
+- **Stubs**, in
+  [scripts/trip-report-index/test/support.ts](../../scripts/trip-report-index/test/support.ts):
+  `stubFetcher`, an HTTP client answering from a function of the URL, which the
+  avalanche station tests use too.
+- **Real local resources**: a temporary directory from `tempDir` in the same
+  file.
+
+Tests assert on the fields of the typed errors in
+[errors.ts](../../scripts/trip-report-index/errors.ts), not on message text.
+
+## Manual testing
+
+Check the SEO and social-preview surface by hand after upgrading
+`nuxt-og-image` or `@nuxtjs/sitemap`, and after changing the landing page.
+
+### Open Graph images
 
 Content pages use auto-generated OG images via `nuxt-og-image` and the Takumi
 renderer, using the **`Docs` community template**, ejected and renamed to
@@ -76,7 +121,7 @@ social preview.
 - Open any page in the browser and inspect the `<meta property="og:image">` tag
   to see the actual generated URL
 
-## Sitemap and robots.txt
+### Sitemap and robots.txt
 
 Validate with the
 [Nuxt SEO Sitemap Validation Tool](https://nuxtseo.com/tools/xml-sitemap-validator).

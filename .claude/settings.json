@@ -1,7 +1,7 @@
 {
   "enabledPlugins": {
     "iglootools@iglootools-plugins": true,
-    "pyright-lsp@claude-plugins-official": true
+    "ty-lsp@iglootools-plugins": true
   },
   "extraKnownMarketplaces": {
     "iglootools-plugins": {

@@ -15,27 +15,38 @@ app follows its upstream template in
 <!-- toc -->
 **On this page**
 
+- [Area conventions](#area-conventions)
 - [Out of scope](#out-of-scope)
 - [Exceptions](#exceptions)
   - [Exempt replacement, pin and lock-file-maintenance updates from `minimumReleaseAge`](#exempt-replacement-pin-and-lock-file-maintenance-updates-from-minimumreleaseage)
   - [Tolerate StackBlitz's unlocked, unverified install while it cannot start](#tolerate-stackblitzs-unlocked-unverified-install-while-it-cannot-start)
   - [Install the dev container's mise unpinned, from its apt repository](#install-the-dev-containers-mise-unpinned-from-its-apt-repository)
-  - [Do not call the shared link checker until the docs need one](#do-not-call-the-shared-link-checker-until-the-docs-need-one)
+  - [Check only the links in `docs/`, with a hand-written caller](#check-only-the-links-in-docs-with-a-hand-written-caller)
 - [Rules](#rules)
   - [Publish every content section to llms.txt](#publish-every-content-section-to-llmstxt)
 - [Documentation](#documentation)
 <!-- tocstop -->
+
+## Area conventions
+
+Read the linked document in full before changing files under these paths.
+
+| Paths | Conventions |
+|-------|-------------|
+| `**/*.test.ts`, `scripts/trip-report-index/test/support.ts` — and adding a parameter a test needs to control | [testing.md](guidelines/testing.md) — what the suite covers, what tests are built from, and what is checked by hand |
 
 ## Out of scope
 
 This is not a Python project as
 [python-tooling.md](https://github.com/iglootools/common/blob/main/guidelines/project-setup/python-tooling.md)
 defines one: `pyproject.toml` only installs the iglootools command. The
-Python-only guidelines, pyright-lsp included, do not apply.
+Python-only guidelines do not apply. The ty-lsp plugin is enabled in
+[.claude/settings.json](../.claude/settings.json), as in every project, but has
+no Python of the project's own to serve.
 
-That leaves an assistant here with no language server to resolve symbols
-against. The `.mcp.json` servers ground answers about Nuxt and this app's
-resolved config instead, as
+That leaves an assistant here with no language server for the app to resolve
+symbols against. The `.mcp.json` servers ground answers about Nuxt and this
+app's resolved config instead, as
 [setup-development-environment.md](setup-development-environment.md#ai-assistant-setup-mcp)
 describes, until a Vue/TS LSP plugin becomes available at project scope.
 
@@ -101,21 +112,26 @@ installs them. The comment in `setup.sh` holds the full reasoning.
 newer releases read. Download that release's binary instead and verify it
 against its `SHASUMS256.txt`, as the comment describes.
 
-### Do not call the shared link checker until the docs need one
+### Check only the links in `docs/`, with a hand-written caller
 
 Overrides
-[shared-workflows.md › Call the shared link checker instead of copying it](https://github.com/iglootools/common/blob/main/guidelines/project-setup/shared-workflows.md#call-the-shared-link-checker-instead-of-copying-it):
-no workflow checks the links.
+[shared-workflows.md › Generate the callers, and never edit one by hand](https://github.com/iglootools/common/blob/main/guidelines/project-setup/shared-workflows.md#generate-the-callers-and-never-edit-one-by-hand):
+[check-links.yml](../.github/workflows/check-links.yml) is listed in
+`[tool.iglootools.workflows] hand-written`, and passes the shared link checker
+`paths: "./docs/**/*.md"`. [.lycheeignore](../.lycheeignore) skips the dev
+server's `localhost` URLs.
 
 **Why:** 693 of the 759 links in tracked Markdown are in `content/` and point at
 third-party consumer sites, many of which block any non-interactive client. A
-weekly check would report on other people's websites, not on this repository.
-The measurements are in [link-checking.md](guidelines/link-checking.md).
+check over them would report on other people's websites, not on this
+repository. The generated caller checks every Markdown file and cannot be
+given a narrower path. The measurements are in
+[link-checking.md](guidelines/link-checking.md).
 
-**Retires when:** anything in `docs/` starts linking outward more heavily. Call
-the shared workflow then with its `paths` input scoped to `docs/**` and
-`README.md`. Checking `content/` stays off the table until its links stop being
-predominantly third-party consumer sites.
+**Retires when:** the generator takes the link checker's paths from
+`pyproject.toml`: drop `hand-written` and set them there. Checking `content/`
+stays off the table until its links stop being predominantly third-party
+consumer sites.
 
 ## Rules
 

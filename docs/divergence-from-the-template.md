@@ -282,7 +282,7 @@ the stack itself is described in [architecture.md](architecture.md).
   prints `ui.nuxt.com`; the community one takes the site name and colours as
   props, which `[...slug].vue` passes. The rename keeps it from sharing a name
   with the community original, which nuxt-og-image registers in dev; see
-  [testing-notes.md](testing-notes.md#open-graph-images).
+  [guidelines/testing.md](guidelines/testing.md#open-graph-images).
 - `app/error.vue` titles only a 404 "Page not found". The template gives every
   status that title and description; any other status, which on this static
   site only arises in the browser when a client-side navigation, content query

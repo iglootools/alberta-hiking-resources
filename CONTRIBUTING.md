@@ -16,8 +16,8 @@ itself, see the in-site
   build, lint and typecheck, and look up the dependency management
 - [docs/continuous-integration.md](docs/continuous-integration.md) — look up
   what each workflow runs, and the GitHub settings the repository depends on
-- [docs/testing-notes.md](docs/testing-notes.md) — follow to check the Open
-  Graph image, sitemap and `robots.txt` by hand
+- [docs/guidelines/testing.md](docs/guidelines/testing.md) — follow to write a
+  test, or to check the Open Graph image, sitemap and `robots.txt` by hand
 - [docs/releasing-and-publishing.md](docs/releasing-and-publishing.md) — follow
   to cut a release with semantic-release and deploy to GitHub Pages
 
