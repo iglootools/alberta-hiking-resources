@@ -91,7 +91,7 @@ const llmsSections: LLMsSection[] = [
 
 // Fail every dev, build and typecheck when a content folder has no section,
 // rather than silently publishing an llms.txt that leaves it out.
-// The rule is in docs/guidelines.md › Publish every content section to llms.txt.
+// The rule is in docs/guidelines/README.md › Publish every content section to llms.txt.
 const unindexedFolders = readdirSync(new URL('content/', import.meta.url), { withFileTypes: true })
   .filter(entry => entry.isDirectory())
   .map(entry => `/${entry.name.replace(/^\d+\./, '')}%`)

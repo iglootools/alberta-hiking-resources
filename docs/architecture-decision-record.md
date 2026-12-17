@@ -6,12 +6,13 @@ retroactively — if a decision is revisited, a new entry is added that supersed
 the previous one.
 
 ADR-002 and ADR-003 were written up on 2026-08-13, having previously lived in
-[guidelines.md](guidelines.md) as "deviations". They were not deviations from
-the shared [common guidelines](https://github.com/iglootools/common) at all —
-they are decisions about Nuxt and this app's environment, which is what this
-file is for. Their `Date` is when the decision was taken, and `Recorded` when it
-was logged here, so they are ordered by decision date among themselves rather
-than after ADR-001. Only genuine deviations from the shared guidelines remain in
+[guidelines/README.md](guidelines/README.md) as "deviations". They were not
+deviations from the shared
+[common guidelines](https://github.com/iglootools/common) at all — they are
+decisions about Nuxt and this app's environment, which is what this file is for.
+Their `Date` is when the decision was taken, and `Recorded` when it was logged
+here, so they are ordered by decision date among themselves rather than after
+ADR-001. Only genuine deviations from the shared guidelines remain in
 `guidelines.md`.
 
 The bar for an entry here is that there was a **choice worth arguing**. Where
