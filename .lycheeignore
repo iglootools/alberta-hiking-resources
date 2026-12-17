@@ -1,2 +1,5 @@
 # The dev server's URLs in docs/, unreachable from a runner by definition.
 ^https?://localhost(:[0-9]+)?(/|$)
+
+# Blocks any non-interactive client (docs/guidelines/link-checking.md).
+^https://nuxt\.com/
