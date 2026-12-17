@@ -27,8 +27,9 @@ const THROTTLE_MS = 300
  */
 const REQUEST_TIMEOUT_MS = 30_000
 
+/** Names the project, not one script: the trip report index and the station list share this fetcher. */
 const USER_AGENT
-  = 'alberta-hiking-resources trip-report indexer (+https://www.alberta-hiking-resources.org)'
+  = 'alberta-hiking-resources content scripts (+https://www.alberta-hiking-resources.org)'
 
 /**
  * Fetches a URL's body, from the cache when it holds one.

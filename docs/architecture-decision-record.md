@@ -105,6 +105,11 @@ twice, in prose there and in ADR form here.
   - [Decision](#decision-13)
   - [Rationale](#rationale-13)
   - [Consequences](#consequences-13)
+- [ADR-015 — Write the avalanche stations into the weather pages, between markers](#adr-015--write-the-avalanche-stations-into-the-weather-pages-between-markers)
+  - [Context](#context-14)
+  - [Decision](#decision-14)
+  - [Rationale](#rationale-14)
+  - [Consequences](#consequences-14)
 <!-- tocstop -->
 
 ## ADR-001 — Use ESLint (not Biome) for linting and formatting
@@ -1208,3 +1213,63 @@ GitHub's releases by however long ungh.cc caches them.
   how people learn about changes: the GitHub API with the workflow's
   `GITHUB_TOKEN`, falling back to ungh.cc when no token is set, is the likely
   replacement.
+
+## ADR-015 — Write the avalanche stations into the weather pages, between markers
+
+**Date:** 2026-12-16
+**Status:** Accepted
+
+### Context
+
+The weather pages are written by hand, one per region, and link each location
+to its forecasts, air quality and webcams. Avalanche Canada lists about 160
+automated weather stations, whose readings up high say more about a scramble
+than a forecast for the town below it. The list changes a few times a season,
+and placing 160 stations in regions by hand would drift as it does.
+
+There were three places to put a generated list:
+
+- **A data file the component imports**, as the region map's SVG data is.
+  The pages stay untouched, but `llms.txt`, `llms-full.txt` and the MCP server
+  publish the pages' Markdown, so the stations would be on the site and
+  missing from everything the site serves to agents.
+- **Generated pages**, as the trip report index writes. A second page per
+  region would split one region's weather across two pages.
+- **A block in each hand-written page**, which the script owns, between two
+  markers.
+
+### Decision
+
+The script writes the stations into each region's weather page, between a
+`BEGIN AVALANCHE STATIONS` marker and an `END AVALANCHE STATIONS` one, as the
+props of the `AvalancheStations` component. It owns nothing outside the
+markers: it appends the block to a page that has none, replaces it in place,
+and removes it when the region has no station left. Each station goes to the
+region whose shape on the region map
+([ADR-010](#adr-010--trial-two-region-map-renderers-side-by-side-svg-by-default))
+holds it.
+
+### Rationale
+
+- The stations are in the Markdown, so they reach `llms.txt` and the MCP
+  server with the rest of the page.
+- The markers name the command that writes the block, as the shared task
+  reference's do, so an editor who opens the page sees which part is not
+  theirs to edit.
+- The region map is the one drawing of the taxonomy the project already has.
+  Reading it keeps a station on the page of the region the map shows it in,
+  with no boundary drawn twice.
+
+### Consequences
+
+- A page whose markers are broken, one missing or either doubled, fails the
+  run before any page is written.
+- The block's place follows the map: a trip report index run that redraws a
+  region's edge can move a station near it to the neighbouring page on the
+  next station run.
+- A station whose cell is blank on the map, between regions or far from any,
+  is listed on no page. Most of the list is in the northern Coast Mountains,
+  the Yukon and Quebec, and is meant to be left out; a station near the
+  Rockies left out this way is a sign the map has a gap there.
+- **Revisit** if a second generator wants a block in the same pages: one
+  shared splice with named blocks would then beat two copies.

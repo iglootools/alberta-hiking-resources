@@ -11,7 +11,8 @@
     "typecheck": "nuxt typecheck && tsc -p scripts/tsconfig.json",
     "test": "node --test 'scripts/**/*.test.ts' 'app/**/*.test.ts' 'server/**/*.test.ts'",
     "build:pages": "nuxt build --preset github_pages",
-    "build:trip-index": "node scripts/trip-report-index/main.ts"
+    "build:trip-index": "node scripts/trip-report-index/main.ts",
+    "build:avalanche-stations": "node scripts/avalanche-stations/main.ts"
   },
   "dependencies": {
     "@iconify-json/lucide": "^1.2.163",
