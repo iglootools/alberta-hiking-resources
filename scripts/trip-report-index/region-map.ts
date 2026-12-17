@@ -9,10 +9,9 @@
  * no objective near it belongs to no region and is left blank: the regions
  * are where the trips are, not a partition of the province.
  *
- * Accepted weaknesses, since the map is on trial (ADR-010): the edges are a
- * staircase at cell resolution, and a region whose objectives are almost all
- * shared with a neighbour — Kootenay, with Banff and the BC Rockies — comes out
- * as a sliver. The run prints the regions drawn that small.
+ * Its accepted weaknesses, a staircase edge and slivers such as Kootenay, are in
+ * docs/architecture-decision-record.md › ADR-010. The run prints the regions
+ * drawn that small.
  *
  * Everything here is pure; basemap.ts fetches, run.ts writes.
  */

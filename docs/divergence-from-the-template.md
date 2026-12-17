@@ -205,7 +205,15 @@ the stack itself is described in [architecture.md](architecture.md).
 ## Other `nuxt.config.ts` tweaks
 
 - `vite.build.chunkSizeWarningLimit: 700` + `optimizeDeps.include` for the
-  `@vueuse/core` chunk.
+  `@vueuse/core` chunk. Only packages the app declares belong in that list:
+  Vite resolves them from the project root, so with no `shamefullyHoist` an
+  undeclared entry silently pre-bundles nothing and warns (`NUXT_B7002`).
+  `@vue/devtools-core` and `@vue/devtools-kit` were listed (`4d9f7ef8`) while
+  the flat root still made them resolvable, and became inert when it was dropped
+  in `08d20924`. They were removed rather than declared: both are internals of
+  `@nuxt/devtools`, so declaring them would pin a version against nothing and
+  risk a second copy. If Vite starts discovering them at runtime again, that is
+  Nuxt's to pre-bundle, not ours.
 - Two settings the template has since dropped are kept, both because this site
   is a static GitHub Pages bundle and the template is not: the comment at each
   says why. `nitro.prerender.autoSubfolderIndex: false` writes `/foo.html`,
@@ -214,17 +222,23 @@ the stack itself is described in [architecture.md](architecture.md).
   `server` provider, whose endpoint a static host does not have (30e0c06).
   Neither was written down until the 2026-11-25 audit, which reconstructed the
   reasons from the deployment rather than from a record of the original choice.
-- `icon.clientBundle` scans the source so every icon ships in the bundle; the
-  comment there explains it.
+- `icon.clientBundle` scans the source so every icon ships in the bundle, as
+  [ADR-002](architecture-decision-record.md#adr-002--bundle-icons-at-build-time-extending-the-icon-scan-rather-than-replacing-its-globs)
+  explains.
 - `devtools.timeline.enabled: true` turns on the DevTools Timeline tab, which
   records composable calls and route changes while `mise run dev` runs. It began
   as an experiment (`851bc647`) and is kept because it improves the dev tooling
-  and has no effect on the built site. Since Nuxt 4.7, `nuxt` no longer
-  installs DevTools, so `@nuxt/devtools` is a devDependency, on v4 (Vite
-  DevTools based, so it needs Vite 8, which Nuxt 4.5+ ships). One peer warning
-  comes with it and is upstream's: `@nuxt/devtools` 4.2.1 depends on
-  `@vitejs/devtools` ^0.8.3, while the `vite-plugin-vue-devtools` 9 rc it also
-  depends on still asks for ^0.7.6.
+  and has no effect on the built site. Since Nuxt 4.7, `nuxt` no longer installs
+  DevTools: it ships `@nuxt/devtools-onboard`, which loads whichever DevTools
+  the app installs. So `@nuxt/devtools` is a devDependency, on v4 (Vite DevTools
+  based, so it needs Vite 8, which Nuxt 4.5+ ships). There is no floating Nuxt
+  button any more, but a Nuxt entry in the Vite DevTools dock, which
+  Shift+Option+D shows and hides. The dock stays Unauthorized until the browser
+  enters the code `mise run dev` prints
+  ([setup-development-environment.md](setup-development-environment.md)). One
+  peer warning comes with it and is upstream's: `@nuxt/devtools` 4.2.1 depends
+  on `@vitejs/devtools` ^0.8.3, while the `vite-plugin-vue-devtools` 9 rc it
+  also depends on still asks for ^0.7.6.
 - `experimental.staticRoutes: true` (Nuxt 4.7) builds the server's route matcher
   once, not per request. Nothing here adds routes at runtime, which the option
   forbids. With no server in production, it only shortens the prerender; the
@@ -251,9 +265,8 @@ the stack itself is described in [architecture.md](architecture.md).
   by itself in a WebContainer, so pinning either would override a choice
   upstream already makes correctly — and stop tracking it if their
   recommendation changes. This is why `better-sqlite3` is a direct dependency
-  here and not in the template, which moved to `native`. The comment at the
-  setting in [nuxt.config.ts](../nuxt.config.ts) records why `native` is
-  tempting and what would have to change to adopt it; the evidence is in
+  here and not in the template, which moved to `native`. Why `native` is
+  tempting, what would have to change to adopt it, and the evidence are in
   [setup-development-environment.md](setup-development-environment.md#stackblitz-does-not-currently-work).
 - [content.config.ts](../content.config.ts) keeps the template's two collections
   and their sources, and adds three schema entries: `sitemap` (see above), the

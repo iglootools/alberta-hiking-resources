@@ -1,46 +1,13 @@
 /**
  * Regions inferred from evidence that is not itself a region.
  *
- * Four blogs state no region anywhere, and their objectives used to wait on the
- * catch-all page until another blog covered them. What they do publish is
- * evidence of place: Andrew Nugara's reports link his reports of neighbouring
- * peaks (as do Spectacular Mountains' trips, on the pages its paths do not file), On-Top's link the trailhead on a map, and Explor8ion names a sub-range
- * even on trips its region pages omit. Official names can also be found on a
- * map. None of that is a region, but each can be turned into one by asking
- * where the *placed* objectives around it are.
- *
- * So this runs between two builds: the first places what the blogs state, this
- * reads the result for the evidence's neighbours, and the second lists every
- * objective under every region a signal names. Every claim made here keeps its
- * signal, and the pages say "inferred" next to it, so a reader sees which
- * regions a blog states and which this script worked out.
- *
- * The thresholds below were measured against objectives the blogs do place
- * (leave-one-out), where an inference can be checked:
- *
- *   | signal              | right, at these thresholds |
- *   |---------------------|----------------------------|
- *   | Nugara's links      | 186 of 198 (94%)           |
- *   | Spectacular's links | 68 of 68                   |
- *   | On-Top's trailheads | 183 of 195 (94%)           |
- *   | named places        | 521 of 571 (91%)           |
- *   | same-report peaks   | 648 of 655 (99%)           |
- *
- * The misses cluster at boundaries that are hard to see from neighbours — Banff
- * against the Icefields Parkway, Sunshine against Assiniboine, Highway 93 South
- * against Kootenay — which is where the stated regions disagree most too.
- *
- * Below those thresholds the evidence is still evidence: one placed link, a
- * trailhead between two regions, a vote split three ways. Listing such an
- * objective under each region it might be in, marked *weakly* inferred and with
- * its counts, is more use to a reader than the catch-all page, so that is what
- * happens — but only for an objective nothing stronger places. A weak vote never
- * adds a region to an objective that already has one.
- *
- * And a position far from every placed objective says something too: not "where
- * in the taxonomy" but "outside it". On-Top's trailheads include Arizona,
- * Colorado, Hawaii and Bavaria; those are dropped as out of scope, the way a blog
- * that files a trip abroad has it dropped.
+ * Four blogs state no region, but publish evidence of place: links to their
+ * reports of neighbouring peaks, trailheads on a map, sub-ranges, official
+ * names. This runs between two builds: the first places what the blogs state,
+ * this votes among the placed objectives around each piece of evidence, and the
+ * second lists every objective under every region a signal names, marked
+ * inferred. Why, the thresholds' measurements, weak inferences and out-of-scope
+ * positions: docs/architecture-decision-record.md › ADR-007 and ADR-009.
  */
 import type { Gazetteer } from './gazetteer.ts'
 import type { Landmark } from './geo.ts'

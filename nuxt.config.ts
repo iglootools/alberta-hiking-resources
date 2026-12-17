@@ -123,12 +123,8 @@ export default defineNuxtConfig({
       : [])
   ],
 
-  // Since Nuxt 4.7, nuxt no longer depends on @nuxt/devtools: it ships
-  // @nuxt/devtools-onboard, which loads whichever DevTools the app installs.
-  // So @nuxt/devtools is in devDependencies, on v4: no floating Nuxt button any
-  // more, but a Nuxt entry in the Vite DevTools dock, which Shift+Option+D shows
-  // and hides. The dock stays Unauthorized until the browser enters the code
-  // `mise run dev` prints (docs/setup-development-environment.md).
+  // @nuxt/devtools v4, a devDependency since Nuxt 4.7: a Nuxt entry in the Vite DevTools dock
+  // (Shift+Option+D). docs/divergence-from-the-template.md › Other `nuxt.config.ts` tweaks.
   devtools: {
     enabled: true,
 
@@ -147,18 +143,9 @@ export default defineNuxtConfig({
     name: siteTitle
   },
   content: {
-    // `experimental.sqliteConnector` is deliberately not set. @nuxt/content
-    // defaults to better-sqlite3 and switches to the sqlite3 connector by itself
-    // when it detects a WebContainer — the only environment here that needs a
-    // different one, and the connector its own docs recommend there. Setting it
-    // explicitly would pin a choice upstream already makes correctly, and would
-    // stop tracking it if their recommendation changes.
-    //
-    // `native` (Node's built-in node:sqlite) is the interesting alternative: it
-    // would remove the better-sqlite3 addon entirely, and a full build on the
-    // pinned Node 26 works. It is not adopted here because it applies everywhere
-    // rather than only where it is needed, and node:sqlite is still flagged
-    // experimental in Node. See docs/setup-development-environment.md.
+    // `experimental.sqliteConnector` is deliberately unset: @nuxt/content picks the connector,
+    // switching by itself in a WebContainer. Why, and why not `native`:
+    // docs/setup-development-environment.md › StackBlitz (does not currently work).
     build: {
       markdown: {
         toc: {
@@ -232,17 +219,9 @@ export default defineNuxtConfig({
       chunkSizeWarningLimit: 700
     },
     optimizeDeps: {
-      // Only packages this app declares belong here. Vite resolves these from
-      // the project root, so with no `shamefullyHoist` an entry for anything
-      // undeclared silently pre-bundles nothing and warns (NUXT_B7002).
-      //
-      // `@vue/devtools-core` and `@vue/devtools-kit` were listed here (4d9f7ef8)
-      // while the flat root still made them resolvable, and became inert when it
-      // was dropped in 08d20924. They are not ours to pre-bundle either — both
-      // are internals of @nuxt/devtools, which nuxt itself depends on, so
-      // declaring them would pin a version against nothing and risk a second
-      // copy. Removed rather than declared; if Vite starts discovering them at
-      // runtime again, that is Nuxt's to pre-bundle, not ours.
+      // Only packages this app declares: with no `shamefullyHoist`, Vite cannot resolve an
+      // undeclared one, and warns (NUXT_B7002). Why the devtools internals left:
+      // docs/divergence-from-the-template.md › Other `nuxt.config.ts` tweaks.
       include: [
         '@vueuse/core'
       ]
@@ -274,32 +253,15 @@ export default defineNuxtConfig({
     // because it does not deploy statically.
     provider: 'iconify',
 
-    // Without this, only the icons @nuxt/ui registers itself end up in the
-    // client bundle; every other icon is fetched from api.iconify.design at
-    // render time, which logs "[Icon] failed to load icon" for each one and
-    // leaves the site dependent on a third-party host at runtime — a problem
-    // for a statically prerendered build. Scanning bundles the icons we
-    // actually use instead.
-    //
-    // `scan: true` keeps @nuxt/icon's default globs, which cover .vue and .md
-    // — the latter matters most here, since most of our icons are declared in
-    // content frontmatter rather than in components. Setting globInclude to
-    // extend that list is tempting but replaces it, pinning a copy of the
-    // module's internals that silently goes stale when upstream adds an
-    // extension.
+    // Bundle every icon in use rather than fetch it from api.iconify.design at render time,
+    // scanning with the module's default globs:
+    // docs/architecture-decision-record.md › ADR-002.
     clientBundle: {
       scan: true,
 
-      // Those default globs skip .ts, so nothing in app.config.ts is scanned.
-      // These are the icons it declares that nothing else pulls in:
-      // i-lucide-history on the Changelog links in the header and the table of
-      // contents, and i-lucide-circle-dot on the table of contents' Contact Us
-      // link. It declares two others that are covered
-      // incidentally and so are not repeated here — i-lucide-github also appears
-      // in a scanned .vue file, and i-lucide-star is one of the icons @nuxt/ui
-      // registers itself. Nothing guarantees either stays true, but the failure
-      // is loud rather than silent: an icon that is neither scanned nor listed
-      // warns on every render.
+      // The default globs skip .ts: these are app.config.ts's icons that nothing scanned
+      // pulls in (the Changelog links and the Contact Us link), as ADR-002 requires.
+      // i-lucide-github and i-lucide-star are covered by a .vue file and by @nuxt/ui.
       icons: ['lucide:history', 'lucide:circle-dot']
     }
   },

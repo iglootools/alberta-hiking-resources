@@ -106,11 +106,12 @@ release mise's apt repository carries when the container is built.
 `apt-get install mise=<version>` would fail the day the version is superseded,
 and it is GPG-verified, unlike `curl | sh`. mise is not what is pinned but what
 reads the pins: the tools come from `mise.toml` and `mise.lock` whichever mise
-installs them. The comment in `setup.sh` holds the full reasoning.
+installs them. The full reasoning is in
+[setup-development-environment.md](setup-development-environment.md#what-the-dev-container-installs-and-why).
 
 **Retires when:** mise itself needs a pin, such as a `mise.lock` format only
 newer releases read. Download that release's binary instead and verify it
-against its `SHASUMS256.txt`, as the comment describes.
+against its `SHASUMS256.txt`, as that section describes.
 
 ### Check only the links in `docs/`, with a hand-written caller
 

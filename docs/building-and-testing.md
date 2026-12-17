@@ -322,7 +322,8 @@ known. So the two tools run at opposite latencies over the same ecosystems:
 | Dependabot ([dependabot.yml](../.github/dependabot.yml)) | security updates only | immediate |
 
 `open-pull-requests-limit: 0` is what implements the split: it switches off
-Dependabot's *version* updates, and security PRs are exempt from that limit.
+Dependabot's *version* updates, and security PRs are exempt from that limit and
+from `cooldown`.
 Letting both tools propose versions would mean duplicate PRs, half of which
 ignore the 14-day delay.
 
@@ -331,13 +332,27 @@ ignore the 14-day delay.
 the file committed and those settings off looks configured while watching
 nothing. They are enabled here; see
 [continuous-integration.md › GitHub Config](continuous-integration.md#github-config)
-for the commands and how to verify.
+for the commands and how to verify. To check them directly:
+
+```bash
+gh api repos/iglootools/alberta-hiking-resources/vulnerability-alerts -i | head -1   # expect HTTP 204
+gh api repos/iglootools/alberta-hiking-resources/automated-security-fixes            # expect "enabled": true
+```
+
+A 404 or `false` means `dependabot.yml` is inert and nothing is watching for
+advisories.
 
 Two traps worth knowing, both silent. `target-branch` must stay out of
 `dependabot.yml` — pointing it at a non-default branch disables security updates
 for that ecosystem. And `package-ecosystem` must match what the lockfile
 actually is: `npm` is the correct value for pnpm (there is no `pnpm` value), and
 a mismatch does not error, it just finds nothing and reports green.
+
+What Dependabot actually reads is the lockfile format, not the pnpm release:
+`pnpm-lock.yaml` is `lockfileVersion` 9.0, which it understands, while GitHub
+documents support for pnpm v7 to v10 and `mise.toml` pins a newer pnpm. A change
+of `lockfileVersion` fails the same silent way, so treat one as the prompt to
+confirm the alerts are still raised.
 
 ### Further reading
 
