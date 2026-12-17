@@ -21,7 +21,7 @@ Each workflow in `.github/workflows/` says what it does in its header.
 | `publish.yml` | `release.yml` completing, a pushed `v*` tag, dispatched by hand with a `tag` | job `build`: `mise run build-pages` on the release tag; job `deploy`: deploys it to GitHub Pages |
 | `renovate-mise-lock.yml` | pushes to `renovate/**` branches | the shared `reusable-renovate-mise-lock.yml`, which regenerates `mise.lock` and `uv.lock` and pushes them |
 | `uv-dependency-submission.yml` | pushes to `main` that change `uv.lock`, weekly, dispatched by hand | the shared `reusable-uv-dependency-submission.yml`, which submits `uv.lock` to the dependency graph so Dependabot raises alerts for it |
-| `check-links.yml` | weekly, dispatched by hand | the shared `reusable-check-links.yml`, which keeps one issue open listing the broken links |
+| `check-links.yml` | weekly, dispatched by hand | the shared `reusable-check-links.yml` over `docs/`, which keeps one issue open listing the broken links ([why not `content/`](guidelines.md#check-only-the-links-in-docs-with-a-hand-written-caller)) |
 
 The `main` ruleset requires the `preflight` job to pass before a pull request
 merges ([GitHub Config](#github-config)).

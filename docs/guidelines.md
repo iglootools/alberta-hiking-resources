@@ -21,7 +21,7 @@ app follows its upstream template in
   - [Exempt replacement, pin and lock-file-maintenance updates from `minimumReleaseAge`](#exempt-replacement-pin-and-lock-file-maintenance-updates-from-minimumreleaseage)
   - [Tolerate StackBlitz's unlocked, unverified install while it cannot start](#tolerate-stackblitzs-unlocked-unverified-install-while-it-cannot-start)
   - [Install the dev container's mise unpinned, from its apt repository](#install-the-dev-containers-mise-unpinned-from-its-apt-repository)
-  - [Do not call the shared link checker until the docs need one](#do-not-call-the-shared-link-checker-until-the-docs-need-one)
+  - [Check only the links in `docs/`, with a hand-written caller](#check-only-the-links-in-docs-with-a-hand-written-caller)
 - [Rules](#rules)
   - [Publish every content section to llms.txt](#publish-every-content-section-to-llmstxt)
 - [Documentation](#documentation)
@@ -112,21 +112,26 @@ installs them. The comment in `setup.sh` holds the full reasoning.
 newer releases read. Download that release's binary instead and verify it
 against its `SHASUMS256.txt`, as the comment describes.
 
-### Do not call the shared link checker until the docs need one
+### Check only the links in `docs/`, with a hand-written caller
 
 Overrides
-[shared-workflows.md › Call the shared link checker instead of copying it](https://github.com/iglootools/common/blob/main/guidelines/project-setup/shared-workflows.md#call-the-shared-link-checker-instead-of-copying-it):
-no workflow checks the links.
+[shared-workflows.md › Generate the callers, and never edit one by hand](https://github.com/iglootools/common/blob/main/guidelines/project-setup/shared-workflows.md#generate-the-callers-and-never-edit-one-by-hand):
+[check-links.yml](../.github/workflows/check-links.yml) is listed in
+`[tool.iglootools.workflows] hand-written`, and passes the shared link checker
+`paths: "./docs/**/*.md"`. [.lycheeignore](../.lycheeignore) skips the dev
+server's `localhost` URLs.
 
 **Why:** 693 of the 759 links in tracked Markdown are in `content/` and point at
 third-party consumer sites, many of which block any non-interactive client. A
-weekly check would report on other people's websites, not on this repository.
-The measurements are in [link-checking.md](guidelines/link-checking.md).
+check over them would report on other people's websites, not on this
+repository. The generated caller checks every Markdown file and cannot be
+given a narrower path. The measurements are in
+[link-checking.md](guidelines/link-checking.md).
 
-**Retires when:** anything in `docs/` starts linking outward more heavily. Call
-the shared workflow then with its `paths` input scoped to `docs/**` and
-`README.md`. Checking `content/` stays off the table until its links stop being
-predominantly third-party consumer sites.
+**Retires when:** the generator takes the link checker's paths from
+`pyproject.toml`: drop `hand-written` and set them there. Checking `content/`
+stays off the table until its links stop being predominantly third-party
+consumer sites.
 
 ## Rules
 

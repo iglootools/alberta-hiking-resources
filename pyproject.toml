@@ -29,6 +29,11 @@ lint-exclude = ["content/**"]
 # iglootools/common).
 published = ["content/**"]
 
+[tool.iglootools.workflows]
+# check-links.yml checks docs/ only, which the generated caller cannot (the exception in
+# docs/guidelines.md).
+hand-written = ["check-links.yml"]
+
 [tool.iglootools.tasks]
 # A page that fails to build is a broken page, so the build is a check.
 preflight = ["build"]

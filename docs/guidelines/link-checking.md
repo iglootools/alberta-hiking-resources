@@ -1,9 +1,9 @@
 # Link Checking
 
 The measurements behind the link-checker exception in
-[docs/guidelines.md](../guidelines.md#do-not-call-the-shared-link-checker-until-the-docs-need-one).
-Read it before setting up a link checker here, or when re-evaluating that
-exception.
+[docs/guidelines.md](../guidelines.md#check-only-the-links-in-docs-with-a-hand-written-caller).
+Read it before widening what the link checker covers, or when re-evaluating
+that exception.
 
 The exception rests on where the links are. Of 759 link instances in tracked
 markdown, 693 are in `content/` — per-trail links out to weather, air-quality,
