@@ -15,6 +15,7 @@ app follows its upstream template in
 <!-- toc -->
 **On this page**
 
+- [Area conventions](#area-conventions)
 - [Out of scope](#out-of-scope)
 - [Exceptions](#exceptions)
   - [Exempt replacement, pin and lock-file-maintenance updates from `minimumReleaseAge`](#exempt-replacement-pin-and-lock-file-maintenance-updates-from-minimumreleaseage)
@@ -25,6 +26,14 @@ app follows its upstream template in
   - [Publish every content section to llms.txt](#publish-every-content-section-to-llmstxt)
 - [Documentation](#documentation)
 <!-- tocstop -->
+
+## Area conventions
+
+Read the linked document in full before changing files under these paths.
+
+| Paths | Conventions |
+|-------|-------------|
+| `**/*.test.ts`, `scripts/trip-report-index/test/support.ts` — and adding a parameter a test needs to control | [testing.md](guidelines/testing.md) — what the suite covers, what tests are built from, and what is checked by hand |
 
 ## Out of scope
 

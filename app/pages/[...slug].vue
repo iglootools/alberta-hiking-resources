@@ -39,7 +39,7 @@ const headline = computed(() => findPageHeadline(navigation?.value, page.value?.
 
 // ContentPage is nuxt-og-image's `Docs` community template, ejected and
 // renamed so it does not share a name with the community original, which
-// nuxt-og-image registers in dev (docs/testing-notes.md).
+// nuxt-og-image registers in dev (docs/guidelines/testing.md).
 defineOgImage('ContentPage', {
   title,
   description,
