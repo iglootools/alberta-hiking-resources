@@ -71,6 +71,7 @@ Every task, generated from mise.toml:
 | `mise run lint-taskdocs` | Check that regenerating the task reference in docs/building-and-testing.md changes nothing (fix with `mise run taskdocs`) |
 | `mise run lint-toc` | Check that regenerating the tables of contents in the Markdown changes nothing (fix with `mise run toc`) |
 | `mise run lint-typecheck` | Type-check with the package.json typecheck script |
+| `mise run lint-workflows` | Check that regenerating the workflows generated from iglootools/common's templates changes nothing (fix with `mise run workflows`) |
 | `mise run lock` | Regenerate every lock file |
 | `mise run lock-mise` | Regenerate mise.lock from mise.toml |
 | `mise run lock-pnpm` | Regenerate pnpm-lock.yaml from package.json |
@@ -85,6 +86,7 @@ Every task, generated from mise.toml:
 | `mise run test` | Run every test |
 | `mise run test-pnpm` | Run the package.json test script |
 | `mise run toc` | Regenerate the tables of contents in the Markdown |
+| `mise run workflows` | Regenerate the workflows generated from iglootools/common's templates |
 
 <!-- END TASKS -->
 
