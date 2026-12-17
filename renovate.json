@@ -10,7 +10,7 @@
   ],
   "packageRules": [
     {
-      "description": "Replacement and pin updates (and lockFileMaintenance, exempted in its own block below) carry no release timestamp. The base preset's minimumReleaseAgeBehaviour timestamp-optional is documented to let such updates through, but that is not yet confirmed on the Dependency Dashboard, so this keeps them from waiting on a hold they can never satisfy. Delete this rule and the lockFileMaintenance override once the Dashboard shows these updates are not held without them (docs/guidelines.md).",
+      "description": "Replacement and pin updates (and lockFileMaintenance, exempted in its own block below) carry no release timestamp. The base preset's minimumReleaseAgeBehaviour timestamp-optional is documented to let such updates through, but that is not yet confirmed on the Dependency Dashboard, so this keeps them from waiting on a hold they can never satisfy. Delete this rule and the lockFileMaintenance override once the Dashboard shows these updates are not held without them (docs/guidelines/README.md).",
       "matchUpdateTypes": [
         "replacement",
         "pin"

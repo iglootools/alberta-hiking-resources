@@ -25,8 +25,8 @@ itself, see the in-site
 
 This project follows the shared
 [iglootools guidelines](https://github.com/iglootools/common/tree/main/guidelines).
-[docs/guidelines.md](docs/guidelines.md) records where it deviates from them and
-the rules it adds.
+[docs/guidelines/README.md](docs/guidelines/README.md) records where it deviates
+from them and the rules it adds.
 
 Contributors follow the iglootools
 [code of conduct](https://github.com/iglootools/.github/blob/main/CODE_OF_CONDUCT.md);

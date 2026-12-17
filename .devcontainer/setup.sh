@@ -11,7 +11,7 @@ sudo apt-get update
 sudo apt-get install -y --no-install-recommends build-essential python3 gnupg
 
 # mise from its own GPG-verified apt repository, unpinned: an exception to pinning every
-# dependency (docs/guidelines.md). Why, and how to pin it if ever needed:
+# dependency (docs/guidelines/README.md). Why, and how to pin it if ever needed:
 # docs/setup-development-environment.md › What the dev container installs, and why.
 # `dpkg --print-architecture`: Codespaces is amd64, Docker on Apple Silicon arm64.
 sudo install -dm 755 /etc/apt/keyrings

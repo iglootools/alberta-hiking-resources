@@ -6,11 +6,11 @@ and which of their sections do not apply. Read it before any change: it
 overrides the shared guidelines where the two conflict. Departures that apply at
 one place are comments there, as
 [Documented Exceptions](https://github.com/iglootools/common/blob/main/guidelines/applying-the-guidelines.md#documented-exceptions)
-describes, and are indexed below. The project's own rules come first.
-Decisions about the stack are in the
-[architecture decision record](architecture-decision-record.md), and how far the
-app follows its upstream template in
-[divergence-from-the-template.md](divergence-from-the-template.md).
+describes, and are indexed below. The project's own rules come first. Decisions
+about the stack are in the
+[architecture decision record](../architecture-decision-record.md), and how far
+the app follows its upstream template in
+[divergence-from-the-template.md](../divergence-from-the-template.md).
 
 <!-- toc -->
 **On this page**
@@ -32,7 +32,7 @@ Read the linked document in full before changing files under these paths.
 
 | Paths | Conventions |
 |-------|-------------|
-| `**/*.test.ts`, `scripts/trip-report-index/test/support.ts` — and adding a parameter a test needs to control | [testing.md](guidelines/testing.md) — what the suite covers, what tests are built from, and what is checked by hand |
+| `**/*.test.ts`, `scripts/trip-report-index/test/support.ts` — and adding a parameter a test needs to control | [testing.md](testing.md) — what the suite covers, what tests are built from, and what is checked by hand |
 
 ## Out of scope
 
@@ -40,13 +40,13 @@ This is not a Python project as
 [python-tooling.md](https://github.com/iglootools/common/blob/main/guidelines/project-setup/python-tooling.md)
 defines one: `pyproject.toml` only installs the iglootools command. The
 Python-only guidelines do not apply. The ty-lsp plugin is enabled in
-[.claude/settings.json](../.claude/settings.json), as in every project, but has
-no Python of the project's own to serve.
+[.claude/settings.json](../../.claude/settings.json), as in every project, but
+has no Python of the project's own to serve.
 
 That leaves an assistant here with no language server for the app to resolve
 symbols against. The `.mcp.json` servers ground answers about Nuxt and this
 app's resolved config instead, as
-[setup-development-environment.md](setup-development-environment.md#ai-assistant-setup-mcp)
+[setup-development-environment.md](../setup-development-environment.md#ai-assistant-setup-mcp)
 describes, until a Vue/TS LSP plugin becomes available at project scope.
 
 ## Exceptions
@@ -55,8 +55,8 @@ describes, until a Vue/TS LSP plugin becomes available at project scope.
 
 Overrides
 [dependency-automation.md › Extend the shared Renovate presets](https://github.com/iglootools/common/blob/main/guidelines/project-setup/dependency-automation.md#extend-the-shared-renovate-presets):
-[renovate.json](../renovate.json) lifts the base preset's 14-day hold for these
-updates.
+[renovate.json](../../renovate.json) lifts the base preset's 14-day hold for
+these updates.
 
 **Why:** they carry no release timestamp. The base preset's
 `minimumReleaseAgeBehaviour: "timestamp-optional"` is documented to let such
@@ -75,7 +75,7 @@ Overrides
 [dependency-automation.md › Extend the shared Renovate presets](https://github.com/iglootools/common/blob/main/guidelines/project-setup/dependency-automation.md#extend-the-shared-renovate-presets)
 and
 [general.md › Pin or lock every dependency, and have CI assert the lock](https://github.com/iglootools/common/blob/main/guidelines/coding/general.md#pin-or-lock-every-dependency-and-have-ci-assert-the-lock):
-[.stackblitzrc](../.stackblitzrc) opens two holes.
+[.stackblitzrc](../../.stackblitzrc) opens two holes.
 
 - It boots via npm, which cannot read `pnpm-lock.yaml`, so it resolves fresh
   from the `package.json` ranges on every boot and bypasses the base preset's
@@ -86,7 +86,7 @@ and
 
 **Why:** the holes are tolerable only because nothing can start that way:
 StackBlitz cannot run this project, as
-[setup-development-environment.md](setup-development-environment.md#stackblitz-does-not-currently-work)
+[setup-development-environment.md](../setup-development-environment.md#stackblitz-does-not-currently-work)
 records. The mirror stays because it is what gets the boot as far as it goes,
 so that the day WebContainer allows native addons the project simply starts.
 
@@ -98,7 +98,7 @@ so that the day WebContainer allows native addons the project simply starts.
 
 Overrides
 [general.md › Pin or lock every dependency, and have CI assert the lock](https://github.com/iglootools/common/blob/main/guidelines/coding/general.md#pin-or-lock-every-dependency-and-have-ci-assert-the-lock):
-[.devcontainer/setup.sh](../.devcontainer/setup.sh) installs whatever mise
+[.devcontainer/setup.sh](../../.devcontainer/setup.sh) installs whatever mise
 release mise's apt repository carries when the container is built.
 
 **Why:** that repository's index carries only the current release, so a pinned
@@ -106,7 +106,7 @@ release mise's apt repository carries when the container is built.
 and it is GPG-verified, unlike `curl | sh`. mise is not what is pinned but what
 reads the pins: the tools come from `mise.toml` and `mise.lock` whichever mise
 installs them. The full reasoning is in
-[setup-development-environment.md](setup-development-environment.md#what-the-dev-container-installs-and-why).
+[setup-development-environment.md](../setup-development-environment.md#what-the-dev-container-installs-and-why).
 
 **Retires when:** mise itself needs a pin, such as a `mise.lock` format only
 newer releases read. Download that release's binary instead and verify it
@@ -117,7 +117,7 @@ against its `SHASUMS256.txt`, as that section describes.
 ### Publish every content section to llms.txt
 
 Every top-level folder of `content/` has a section in `llmsSections` in
-[nuxt.config.ts](../nuxt.config.ts), with a `contentFilters` value of
+[nuxt.config.ts](../../nuxt.config.ts), with a `contentFilters` value of
 `/<folder>%`, the folder's name without its numeric prefix. A change that adds a
 content section adds its llms section too.
 
@@ -143,15 +143,15 @@ asks. Where a row restates a common rule, it links to it:
 
 | Change | Update |
 |---|---|
-| A mise task added, renamed or removed | its `description`, which `mise tasks` lists; the entry points and families in [building-and-testing.md › Task reference](building-and-testing.md#task-reference); a `ci-*` task also in [CI pipeline](building-and-testing.md#ci-pipeline) |
-| A workflow added or a trigger changed | the table in [continuous-integration.md › Workflows](continuous-integration.md#workflows), and [releasing-and-publishing.md](releasing-and-publishing.md) for `release.yml` and `publish.yml` |
-| A repository setting the pipeline depends on | its apply and verify commands in [continuous-integration.md › GitHub Config](continuous-integration.md#github-config), as [Record repository settings as commands in one place](https://github.com/iglootools/common/blob/main/guidelines/documentation/documents/continuous-integration.md#record-repository-settings-as-commands-in-one-place) requires |
-| A trip report source adapter | its entries in [sources/catalog.ts](../scripts/trip-report-index/sources/catalog.ts) and [sources/index.ts](../scripts/trip-report-index/sources/index.ts), as [architecture.md › Where new code goes](architecture.md#where-new-code-goes) lists, which the docs link to rather than count; a source that needs a credential is also an environment variable (below) |
-| A top-level content folder | its llms section in [nuxt.config.ts](../nuxt.config.ts), as [Publish every content section to llms.txt](#publish-every-content-section-to-llmstxt) requires |
-| A region | all three sections at once, with the same id, title, icon and order, as [ADR-006](architecture-decision-record.md#adr-006--one-region-taxonomy-across-trip-reports-weather-and-accommodation) requires: the trip report regions, the weather pages and the accommodation pages |
-| An environment variable | the table in [setup-development-environment.md › Environment variables](setup-development-environment.md#environment-variables), and [.env.example](../.env.example) |
-| An editor extension or a committed `.vscode/settings.json` key | both [.vscode/extensions.json](../.vscode/extensions.json) and the dev container's list, and [setup-development-environment.md › VS Code](setup-development-environment.md#vs-code) |
-| A dependency hold, override or tolerated advisory | a comment beside it with its reason and the condition that retires it, as [Name the condition that retires it](https://github.com/iglootools/common/blob/main/guidelines/applying-the-guidelines.md#name-the-condition-that-retires-it) requires; see [pnpm-workspace.yaml](../pnpm-workspace.yaml) and [renovate.json](../renovate.json) |
+| A mise task added, renamed or removed | its `description`, which `mise tasks` lists; the entry points and families in [building-and-testing.md › Task reference](../building-and-testing.md#task-reference); a `ci-*` task also in [CI pipeline](../building-and-testing.md#ci-pipeline) |
+| A workflow added or a trigger changed | the table in [continuous-integration.md › Workflows](../continuous-integration.md#workflows), and [releasing-and-publishing.md](../releasing-and-publishing.md) for `release.yml` and `publish.yml` |
+| A repository setting the pipeline depends on | its apply and verify commands in [continuous-integration.md › GitHub Config](../continuous-integration.md#github-config), as [Record repository settings as commands in one place](https://github.com/iglootools/common/blob/main/guidelines/documentation/documents/continuous-integration.md#record-repository-settings-as-commands-in-one-place) requires |
+| A trip report source adapter | its entries in [sources/catalog.ts](../../scripts/trip-report-index/sources/catalog.ts) and [sources/index.ts](../../scripts/trip-report-index/sources/index.ts), as [architecture.md › Where new code goes](../architecture.md#where-new-code-goes) lists, which the docs link to rather than count; a source that needs a credential is also an environment variable (below) |
+| A top-level content folder | its llms section in [nuxt.config.ts](../../nuxt.config.ts), as [Publish every content section to llms.txt](#publish-every-content-section-to-llmstxt) requires |
+| A region | all three sections at once, with the same id, title, icon and order, as [ADR-006](../architecture-decision-record.md#adr-006--one-region-taxonomy-across-trip-reports-weather-and-accommodation) requires: the trip report regions, the weather pages and the accommodation pages |
+| An environment variable | the table in [setup-development-environment.md › Environment variables](../setup-development-environment.md#environment-variables), and [.env.example](../../.env.example) |
+| An editor extension or a committed `.vscode/settings.json` key | both [.vscode/extensions.json](../../.vscode/extensions.json) and the dev container's list, and [setup-development-environment.md › VS Code](../setup-development-environment.md#vs-code) |
+| A dependency hold, override or tolerated advisory | a comment beside it with its reason and the condition that retires it, as [Name the condition that retires it](https://github.com/iglootools/common/blob/main/guidelines/applying-the-guidelines.md#name-the-condition-that-retires-it) requires; see [pnpm-workspace.yaml](../../pnpm-workspace.yaml) and [renovate.json](../../renovate.json) |
 | A departure from the shared guidelines | a comment where it applies, indexed under [Exceptions](#exceptions), as [Write each departure, and its reason, where a reader will hit it](https://github.com/iglootools/common/blob/main/guidelines/applying-the-guidelines.md#write-each-departure-and-its-reason-where-a-reader-will-hit-it) requires |
-| An architectural decision | a new entry in [architecture-decision-record.md](architecture-decision-record.md), as [Record architectural decisions in an append-only log](https://github.com/iglootools/common/blob/main/guidelines/documentation/documents/architecture-decision-record.md#record-architectural-decisions-in-an-append-only-log) requires |
-| A change to anything the Nuxt UI Docs template provides | [divergence-from-the-template.md](divergence-from-the-template.md) |
+| An architectural decision | a new entry in [architecture-decision-record.md](../architecture-decision-record.md), as [Record architectural decisions in an append-only log](https://github.com/iglootools/common/blob/main/guidelines/documentation/documents/architecture-decision-record.md#record-architectural-decisions-in-an-append-only-log) requires |
+| A change to anything the Nuxt UI Docs template provides | [divergence-from-the-template.md](../divergence-from-the-template.md) |

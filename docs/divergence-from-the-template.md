@@ -85,9 +85,9 @@ the stack itself is described in [architecture.md](architecture.md).
   except for the `better-sqlite3` entry, which the template no longer needs
   since it moved to the `native` sqlite connector. The template's
   `minimumReleaseAgeExclude: ['@nuxt/ui']` has no counterpart: the release-age
-  hold lives in Renovate, as [guidelines.md](guidelines.md) describes, not in
-  pnpm. The `overrides` there are this site's own, each explained in place, as
-  is why zod 3 stays locked despite an advisory.
+  hold lives in Renovate, as [guidelines/README.md](guidelines/README.md)
+  describes, not in pnpm. The `overrides` there are this site's own, each
+  explained in place, as is why zod 3 stays locked despite an advisory.
 
 - **No `shamefullyHoist`; declare every package you import** (`220a36fa`,
   `08d20924`). It was carried from the pre-Nuxt-4 `.npmrc` purely to let

@@ -83,7 +83,7 @@ machine's own architecture, because Codespaces is amd64 and Docker on Apple
 Silicon is arm64.
 
 The trade-off is that mise cannot be pinned, an
-[exception](guidelines.md#install-the-dev-containers-mise-unpinned-from-its-apt-repository)
+[exception](guidelines/README.md#install-the-dev-containers-mise-unpinned-from-its-apt-repository)
 to pinning every dependency. The repository's index carries only the current
 release, so `apt-get install mise=<version>` would fail the day that version is
 superseded, and the container tracks whatever mise is current when it is built.
