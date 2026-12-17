@@ -6,14 +6,11 @@
  * Fording)"), Steep Sheep appends elevation ("Mount Temple 3544m"). `canonKey`
  * folds those into one matching key.
  *
- * Matching is deliberately EXACT on that key, never fuzzy. Mountain names are
- * short and share a small alphabet, so edit-distance matching conflates
- * genuinely distinct neighbouring peaks: Explor8ion alone publishes both
- * "Mount Kitchener" and "Mount Michener", both "Bow Peak" and "Owl Peak", both
- * "Mount Shark" and "Mount Shanks". Merging those would point a reader at beta
- * for the wrong mountain. Genuine spelling variants are curated by hand in
- * curation.ts's ALIASES instead, and review.ts's `nearMisses` exists to surface
- * candidates for that file rather than to act on them.
+ * Matching is deliberately EXACT on that key, never fuzzy: neighbouring peaks
+ * share near-identical names (docs/architecture-decision-record.md › ADR-005).
+ * Genuine spelling variants are curated by hand in curation.ts's ALIASES, and
+ * review.ts's `nearMisses` surfaces candidates for that file rather than
+ * acting on them.
  */
 import { ALIASES } from './curation.ts'
 

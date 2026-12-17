@@ -1,11 +1,9 @@
 /**
  * Markdown emission.
  *
- * The pages are plain Markdown rather than a component reading a data file
- * because this site exposes its content four ways that all read the Markdown
- * body — `nuxt-llms`, the MCP `get-page` tool, the `/raw/*.md` route, and the
- * built-in search. An objective that lives only in a JSON file would be
- * missing from all four, which is most of the point of indexing it.
+ * Plain Markdown rather than a component reading a data file, because every way
+ * the site exposes its content reads the Markdown body:
+ * docs/architecture-decision-record.md › ADR-005.
  *
  * Objectives are listed one per line under an A–Z heading rather than each
  * getting a heading of its own: the largest region holds nearly 500 of them,

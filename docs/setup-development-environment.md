@@ -14,6 +14,7 @@ that nobody has to rediscover it.
 **On this page**
 
 - [Dev container (Codespaces, local Docker)](#dev-container-codespaces-local-docker)
+  - [What the dev container installs, and why](#what-the-dev-container-installs-and-why)
   - [Why CodeSandbox is not listed](#why-codesandbox-is-not-listed)
 - [Local setup](#local-setup)
   - [Prerequisites](#prerequisites)
@@ -52,6 +53,44 @@ The same file also works with the VS Code
 extension against local Docker — *Dev Containers: Reopen in Container*. Note
 that Codespaces bills compute against *your* GitHub account's monthly free
 quota; local Docker does not.
+
+### What the dev container installs, and why
+
+[.devcontainer/setup.sh](../.devcontainer/setup.sh) installs three apt packages
+and mise, then lets mise install everything else.
+
+**`build-essential` and `python3` are insurance for node-gyp**, not a current
+requirement, and that was measured rather than assumed. `better-sqlite3`
+(`@nuxt/content`'s SQLite driver) installs with
+`prebuild-install || node-gyp rebuild --release`. On the Node version pinned in
+`mise.toml` the prebuilt binary exists, so the fallback never runs, and the
+image builds without them today. They stay because the fallback is one Node bump
+away: when Renovate moves `node` ahead of `better-sqlite3`'s published
+prebuilds, node-gyp runs and needs make, g++ and python3. The base image has the
+first two but not python3, so the failure would land on whoever opens the
+container next, as an opaque gyp error during creation. One apt-get, cached into
+Codespaces prebuilds, avoids that. Drop them if `better-sqlite3` ships pure
+JavaScript or WebAssembly, or if `@nuxt/content` stops defaulting to it.
+
+**`gnupg`** dearmors mise's signing key.
+
+**mise comes from its own apt repository**, not `curl https://mise.run | sh`,
+so the download is GPG-verified and managed like any other system package. It
+has to be mise's repository: Ubuntu does not package mise in 26.04's main,
+universe, restricted or multiverse. Check with `apt-cache policy mise` on a
+clean image before assuming otherwise. The repository is added for the
+machine's own architecture, because Codespaces is amd64 and Docker on Apple
+Silicon is arm64.
+
+The trade-off is that mise cannot be pinned, an
+[exception](guidelines.md#install-the-dev-containers-mise-unpinned-from-its-apt-repository)
+to pinning every dependency. The repository's index carries only the current
+release, so `apt-get install mise=<version>` would fail the day that version is
+superseded, and the container tracks whatever mise is current when it is built.
+That is acceptable because mise is not what is pinned but what reads the pins:
+Node and pnpm come from `mise.toml` and `mise.lock`, the same whichever mise
+installs them. If mise itself ever needs a pin, download that release's binary
+instead and verify it against the release's `SHASUMS256.txt`.
 
 ### Why CodeSandbox is not listed
 
