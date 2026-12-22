@@ -37,6 +37,6 @@ jobs:
     with:
       # The version mise.lock was generated with; the shared Renovate preset keeps it current.
       # renovate: datasource=github-releases depName=jdx/mise
-      version: 2026.12.2
+      version: 2026.12.15
       # The files to check, from `[tool.iglootools.links] paths`.
       paths: "./docs/**/*.md ./README.md ./AGENTS.md ./CONTRIBUTING.md"
