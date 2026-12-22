@@ -11,7 +11,10 @@ rumdl = "0.3.10"
 # iglootools/common's mise.toml.
 "npm:renovate" = { version = "45.12.1", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"], allow_builds = ["re2"] }
 shellcheck = "0.11.0"
-jactionlint = "2.7.0"
+# arbitre (formerly jactionlint) through its GitHub releases: the bare name needs mise
+# 2026.12.11, newer than the version the workflows pin. Use the bare name once they pin it
+# (iglootools/common's workflows.md › Lint every workflow with arbitre).
+"github:jdx/arbitre" = { version = "3.1.0", version_prefix = "v" }
 # python and uv run the shared iglootools commands, a dev dependency in pyproject.toml
 # (guidelines/project-setup/iglootools-cli.md in iglootools/common). This is not a Python
 # project: nothing else here uses them.
