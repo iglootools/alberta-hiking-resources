@@ -22,6 +22,7 @@ the app follows its upstream template in
   - [Tolerate StackBlitz's unlocked, unverified install while it cannot start](#tolerate-stackblitzs-unlocked-unverified-install-while-it-cannot-start)
   - [Install the dev container's mise unpinned, from its apt repository](#install-the-dev-containers-mise-unpinned-from-its-apt-repository)
 - [Rules](#rules)
+  - [Type every change to `content/` as `feat(content)` or `fix(content)`](#type-every-change-to-content-as-featcontent-or-fixcontent)
   - [Publish every content section to llms.txt](#publish-every-content-section-to-llmstxt)
 - [Documentation](#documentation)
 <!-- tocstop -->
@@ -113,6 +114,28 @@ newer releases read. Download that release's binary instead and verify it
 against its `SHASUMS256.txt`, as that section describes.
 
 ## Rules
+
+### Type every change to `content/` as `feat(content)` or `fix(content)`
+
+The pages under `content/` are the site, not documentation about the project,
+so a commit that changes them is typed as a change to the product, as common's
+[Type a change users read as `feat:` or `fix:`, never `docs:`](https://github.com/iglootools/common/blob/main/guidelines/coding/git.md#type-a-change-users-read-as-feat-or-fix-never-docs)
+asks: `feat(content): ...` for new or refreshed content, `fix(content): ...`
+for a correction. That holds for generated pages too. A trip report index or
+avalanche station refresh is `feat(content): refresh the trip report index`,
+not `chore:`. `docs:` stays for `docs/`, `CONTRIBUTING.md`, `AGENTS.md` and the
+other files about the project.
+
+**Why:** `.releaserc.json` uses semantic-release's default rules, which cut a
+release only for `feat:`, `fix:` and `perf:`, and `publish.yml` deploys only a
+release tag. A content change typed `docs:` or `chore:` merges to `main` but
+never reaches the site, and the release workflow reports "no release" when it
+is dispatched. The trip report index refreshes of 2026-11-26 were typed
+`chore:` and waited on a later release.
+
+**Enforced by:** `lint-commits`, which fails a `docs:` commit that changes
+`content/**` (`published` in [pyproject.toml](../../pyproject.toml)). It does
+not catch `chore:` or another type, so a regenerated page relies on this rule.
 
 ### Publish every content section to llms.txt
 
