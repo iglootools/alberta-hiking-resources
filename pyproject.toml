@@ -9,11 +9,20 @@ requires-python = ">=3.15.2,<3.16"
 
 [dependency-groups]
 dev = [
-  "iglootools @ git+https://github.com/iglootools/common@v6.0.1",
+  "iglootools @ git+https://github.com/iglootools/common@v6.1.0",
 ]
 
 # A virtual project: uv installs the dependency group, and builds nothing from this one.
 [tool.uv]
+# guidelines/project-setup/python-tooling.md in iglootools/common, "Hold uv's
+# resolution 14 days with exclude-newer".
+exclude-newer = "14 days"
+# Each exception lets one release through before it is 14 days old: remove it on
+# the date given, when the release clears the hold.
+# - markdown-it-py 4.4.0, uploaded 2026-12-16, already locked: on 2026-12-31.
+# - typer 0.29.5, uploaded 2026-12-18, which the iglootools command requires: on
+#   2027-01-02.
+exclude-newer-package = { markdown-it-py = "2026-12-17T00:00:00Z", typer = "2026-12-19T00:00:00Z" }
 package = false
 
 # The checks iglootools runs (guidelines/project-setup/mise.md in iglootools/common, "Run
