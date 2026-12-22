@@ -57,7 +57,7 @@ Every task, generated from mise.toml:
 | `mise run lint-docs` | Check the Markdown against the documentation guidelines |
 | `mise run lint-eslint` | Lint with ESLint (fix with `mise run fmt-eslint`) |
 | `mise run lint-fmt-dprint` | Check that the JSON, TOML, YAML and Dockerfiles are formatted (fix with `mise run fmt-dprint`) |
-| `mise run lint-github-actions` | Lint the tracked GitHub Actions workflows |
+| `mise run lint-github-actions` | Lint the workflows, Dependabot config and actions with arbitre |
 | `mise run lint-lock` | Run lint-lock-mise, lint-lock-uv, lint-lock-pnpm |
 | `mise run lint-lock-mise` | Check that mise.lock is up to date with mise.toml (fix with `mise run lock-mise`) |
 | `mise run lint-lock-pnpm` | Check that pnpm-lock.yaml is up to date with package.json (fix with `mise run lock-pnpm`) |
