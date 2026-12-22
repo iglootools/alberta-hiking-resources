@@ -75,7 +75,7 @@ that the next lock-file maintenance update is not held for
 Overrides
 [dependency-automation.md › Extend the shared Renovate presets](https://github.com/iglootools/common/blob/main/guidelines/project-setup/dependency-automation.md#extend-the-shared-renovate-presets)
 and
-[general.md › Pin or lock every dependency, and have CI assert the lock](https://github.com/iglootools/common/blob/main/guidelines/coding/general.md#pin-or-lock-every-dependency-and-have-ci-assert-the-lock):
+[security.md › Pin every dependency to its content, and have CI assert the pin](https://github.com/iglootools/common/blob/main/guidelines/cross-cutting-concerns/security.md#pin-every-dependency-to-its-content-and-have-ci-assert-the-pin):
 [.stackblitzrc](../../.stackblitzrc) opens two holes.
 
 - It boots via npm, which cannot read `pnpm-lock.yaml`, so it resolves fresh
@@ -98,7 +98,7 @@ so that the day WebContainer allows native addons the project simply starts.
 ### Install the dev container's mise unpinned, from its apt repository
 
 Overrides
-[general.md › Pin or lock every dependency, and have CI assert the lock](https://github.com/iglootools/common/blob/main/guidelines/coding/general.md#pin-or-lock-every-dependency-and-have-ci-assert-the-lock):
+[security.md › Pin every dependency to its content, and have CI assert the pin](https://github.com/iglootools/common/blob/main/guidelines/cross-cutting-concerns/security.md#pin-every-dependency-to-its-content-and-have-ci-assert-the-pin):
 [.devcontainer/setup.sh](../../.devcontainer/setup.sh) installs whatever mise
 release mise's apt repository carries when the container is built.
 
