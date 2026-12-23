@@ -111,6 +111,11 @@ twice, in prose there and in ADR form here.
   - [Decision](#decision-14)
   - [Rationale](#rationale-14)
   - [Consequences](#consequences-14)
+- [ADR-016 — Carry a refusing source over from the committed pages](#adr-016--carry-a-refusing-source-over-from-the-committed-pages)
+  - [Context](#context-15)
+  - [Decision](#decision-15)
+  - [Rationale](#rationale-15)
+  - [Consequences](#consequences-15)
 <!-- tocstop -->
 
 ## ADR-001 — Use ESLint (not Biome) for linting and formatting
@@ -1274,3 +1279,63 @@ holds it.
   Rockies left out this way is a sign the map has a gap there.
 - **Revisit** if a second generator wants a block in the same pages: one
   shared splice with named blocks would then beat two copies.
+
+## ADR-016 — Carry a refusing source over from the committed pages
+
+**Date:** 2026-12-22
+**Status:** Accepted
+
+### Context
+
+In December 2026 Spectacular Mountains put a Cloudflare bot check in front of
+every page, its WordPress API included, so every request the trip report index
+made to it answered 403. The run failed on it, as it fails on any source that
+does not answer, and so no other blog could be refreshed either. The HTTP cache
+did not help: the refresh that met the block had cleared it.
+
+Getting past a bot check is not something the index does, so the choice was
+between three ways to go on without the site:
+
+- **Keep failing** until the site answers again, which holds every other
+  source back for as long as the block lasts, perhaps for good.
+- **Drop the source**, which empties its reports from every region page,
+  the quiet loss a missing YouTube key is made to fail rather than cause.
+- **Carry its reports over** from the pages the last good run committed, which
+  are that run's output and hold most of what it read.
+
+### Decision
+
+A source whose requests are refused, with a 403 or a 429, keeps the reports
+the committed pages list for it, read back from them
+([carried.ts](../scripts/trip-report-index/carried.ts)). Each URL linked under
+the source's name becomes one report again, with its title, every objective
+whose entry links it, and the region the pages credit the source with stating.
+Every other failure still fails the run, and so does a refusal from a source
+that opts out, which Annie Ouellet's does: the YouTube API's 403 means a bad
+key or a spent quota.
+
+### Rationale
+
+- A refusal says nothing about the adapter, so the last good scrape is still
+  right as far as it goes. A changed page shape, a timeout or a missing page
+  can mean a broken adapter, which carrying over would hide.
+- The pages are already committed and reviewed. A separate snapshot of every
+  source's raw reports would keep more, but would add a large generated file to
+  every refresh to cover a case that is rare.
+- The region a page credits a source with is the mapped region the source's
+  own label gave, which is what a report's label is used for. Read back, it
+  places each objective where the run it replaces did.
+
+### Consequences
+
+- What the pages do not keep is lost for as long as the source is carried
+  over: the links between the source's reports, its locality lines, and
+  anything it published since. An objective placed only by inference from
+  those links can move, and a trip abroad, which the pages never list, is no
+  longer counted.
+- A carried-over source is not held to its `minimumReports`, which counts
+  trips abroad too. It fails only when the pages list none of its reports.
+- The run's summary and its review worksheet name each source carried over,
+  with the refusal, so a refresh never carries one over unnoticed.
+- **Revisit** if a source stays refused for long enough that what it publishes
+  meanwhile matters: ask its author for access, or drop it.

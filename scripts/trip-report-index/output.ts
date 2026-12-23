@@ -37,6 +37,8 @@ export function progressLine(event: IndexEvent, cwd: string): string {
       return `Scraping ${event.sourceCount} sources${event.refresh ? ' (cache cleared)' : ''}…`
     case 'source-read':
       return counted(event.label, event.reportCount, 'reports')
+    case 'source-carried':
+      return `${counted(event.source.label, event.source.reportCount, 'reports')}, carried over: ${event.source.status} for ${event.source.url}`
     case 'guidebooks-read':
       return counted('Guidebook lists', event.objectiveCount, 'objectives')
     case 'gazetteer-read':
@@ -74,7 +76,7 @@ export interface Paragraph {
 
 /** The summary of a finished run, pointing at the review worksheet at `reviewPath`. */
 export function summary(run: IndexRun, reviewPath: string, cwd: string): Paragraph[] {
-  const { result, reportCount, newlyUnsorted, map, dryRun } = run
+  const { result, reportCount, carried, newlyUnsorted, map, dryRun } = run
   const listings = [...result.byRegion.values()].reduce((sum, list) => sum + list.length, 0)
   const placed = result.objectives.length - result.unplaced.length
   const multiRegion = result.objectives.filter(isMultiRegion).length
@@ -89,6 +91,13 @@ export function summary(run: IndexRun, reviewPath: string, cwd: string): Paragra
     ],
     items: []
   }]
+  if (carried.length > 0) {
+    paragraphs.push({
+      lines: ['Refused the run, so their reports were carried over from the committed pages, without the links '
+        + 'between reports that place some objectives:'],
+      items: carried.map(source => `${source.label}: ${source.reportCount} reports (${source.status} for ${source.url})`)
+    })
+  }
   if (newlyUnsorted.length > 0) {
     paragraphs.push({
       lines: [`${newlyUnsorted.length} new on the catch-all page:`],

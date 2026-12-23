@@ -12,10 +12,12 @@
  */
 import { mkdir, unlink, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import type { Fetcher } from './fetch.ts'
 import type { Gazetteer } from './gazetteer.ts'
 import type { IndexPlan, IndexStep } from './plan.ts'
-import type { BuildResult, Objective } from './types.ts'
+import type { BuildResult, CarriedSource, Objective, RawReport } from './types.ts'
 import { buildObjectives } from './build.ts'
+import { carriedReports, isRefusal, readCommittedPages } from './carried.ts'
 import { checkIndexLinks, checkMirroredSections } from './checks.ts'
 import { MinimumNotMetError } from './errors.ts'
 import { clearCache, createFetcher } from './fetch.ts'
@@ -28,7 +30,7 @@ import { planIndex } from './plan.ts'
 import { MAP_EXTENT, cellCount, dropIsolated, geoFeatures, mapPoints, projection, rasterize, svgRegion } from './region-map.ts'
 import { REGIONS, UNSORTED } from './regions.ts'
 import { ACCOMMODATION, TRIP_REPORTS, WEATHER } from './sections.ts'
-import type { Credentials } from './sources/index.ts'
+import type { Credentials, SourceAdapter } from './sources/index.ts'
 import { SOURCES } from './sources/index.ts'
 import { entryName } from './render.ts'
 
@@ -75,6 +77,7 @@ export interface RunOptions {
 export type IndexEvent
   = | { readonly kind: 'scrape-started', readonly sourceCount: number, readonly refresh: boolean }
     | { readonly kind: 'source-read', readonly label: string, readonly reportCount: number }
+    | { readonly kind: 'source-carried', readonly source: CarriedSource }
     | { readonly kind: 'guidebooks-read', readonly objectiveCount: number }
     | { readonly kind: 'gazetteer-read', readonly nameCount: number }
     | { readonly kind: 'step-done', readonly step: IndexStep }
@@ -84,20 +87,52 @@ export type OnEvent = (event: IndexEvent) => void
 /** A region drawn in fewer cells than this is hard to find or click on the map, and is reported. */
 export const SMALL_REGION_CELLS = 20
 
-async function scrapeAll(cacheDir: string, refresh: boolean, credentials: Credentials, onEvent: OnEvent) {
-  if (refresh) await clearCache(cacheDir)
-  const fetchText = createFetcher(cacheDir)
+/** What the sources yield: every report, and the sources whose reports were carried over. */
+export interface Scraped {
+  readonly reports: readonly RawReport[]
+  readonly carried: readonly CarriedSource[]
+}
 
-  const reports = []
-  for (const source of SOURCES) {
-    const scraped = await source.scrape(fetchText, credentials)
+/**
+ * Reads every source in `sources`. One that refuses the run's requests keeps
+ * the reports the pages in `pagesDir` list for it (carried.ts), unless it opts
+ * out; any other failure fails the run.
+ *
+ * A carried-over source is not held to its minimum, which counts everything
+ * its scrape reads, trips abroad included, where the pages list only what is in
+ * scope. A refusal met with pages that list none of its reports still fails,
+ * with the refusal, rather than empty the source from every page.
+ */
+export async function scrapeSources(
+  sources: readonly SourceAdapter[],
+  fetchText: Fetcher,
+  pagesDir: string,
+  credentials: Credentials,
+  onEvent: OnEvent
+): Promise<Scraped> {
+  const reports: RawReport[] = []
+  const carried: CarriedSource[] = []
+  for (const source of sources) {
+    let scraped: RawReport[]
+    try {
+      scraped = await source.scrape(fetchText, credentials)
+    } catch (error) {
+      if (!isRefusal(error) || source.carryOverWhenRefused === false) throw error
+      const kept = carriedReports(await readCommittedPages(pagesDir), source.id)
+      if (kept.length === 0) throw error
+      const carriedSource = { label: source.label, reportCount: kept.length, status: error.status, url: error.url }
+      onEvent({ kind: 'source-carried', source: carriedSource })
+      carried.push(carriedSource)
+      reports.push(...kept)
+      continue
+    }
     if (scraped.length < source.minimumReports) {
       throw new MinimumNotMetError(source.id, scraped.length, source.minimumReports, { kind: 'reports' })
     }
     onEvent({ kind: 'source-read', label: source.label, reportCount: scraped.length })
     reports.push(...scraped)
   }
-  return reports
+  return { reports, carried }
 }
 
 /**
@@ -143,14 +178,19 @@ async function drawRegionMap(cacheDir: string, result: BuildResult, gazetteer: G
 /** What the sources yield once placed and drawn: everything the run writes, not yet written. */
 export interface IndexBuild {
   readonly reportCount: number
+  /** Sources that refused the run, whose reports came from the committed pages instead. */
+  readonly carried: readonly CarriedSource[]
   readonly result: BuildResult
   readonly map: RegionMap
 }
 
 /** Reads every source and reference list, places the objectives and draws the map. Writes nothing. */
-async function readIndex(cacheDir: string, { refresh, credentials }: RunOptions, onEvent: OnEvent): Promise<IndexBuild> {
+async function readIndex(paths: IndexPaths, { refresh, credentials }: RunOptions, onEvent: OnEvent): Promise<IndexBuild> {
+  const { cacheDir } = paths
   onEvent({ kind: 'scrape-started', sourceCount: SOURCES.length, refresh })
-  const reports = await scrapeAll(cacheDir, refresh, credentials, onEvent)
+  if (refresh) await clearCache(cacheDir)
+  // Read before any page is rewritten, so a refusing source keeps what the committed pages list.
+  const { reports, carried } = await scrapeSources(SOURCES, createFetcher(cacheDir), paths.pagesDir, credentials, onEvent)
 
   const guidebooks = await readGuidebooks(createFetcher(cacheDir))
   onEvent({ kind: 'guidebooks-read', objectiveCount: guidebooks.entries.size })
@@ -161,7 +201,7 @@ async function readIndex(cacheDir: string, { refresh, credentials }: RunOptions,
   // lists every objective under every region a stated or inferred signal names.
   const statedOnly = buildObjectives(reports, guidebooks)
   const result = buildObjectives(reports, guidebooks, inferRegions(statedOnly, gazetteer))
-  return { reportCount: reports.length, result, map: await drawRegionMap(cacheDir, result, gazetteer) }
+  return { reportCount: reports.length, carried, result, map: await drawRegionMap(cacheDir, result, gazetteer) }
 }
 
 /** What a run read, and what it changed or, in a dry run, would change. */
@@ -234,5 +274,5 @@ export async function writeIndex(
  */
 export async function runIndex(paths: IndexPaths, options: RunOptions, onEvent: OnEvent = () => {}): Promise<IndexRun> {
   await checkConsistency(paths)
-  return writeIndex(paths, await readIndex(paths.cacheDir, options, onEvent), options.dryRun, onEvent)
+  return writeIndex(paths, await readIndex(paths, options, onEvent), options.dryRun, onEvent)
 }
