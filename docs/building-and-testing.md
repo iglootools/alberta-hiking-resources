@@ -199,6 +199,14 @@ The run's progress, a line per source read and per page written, goes to
 standard error, on a terminal or not, as a log of the run; a dry run's plan and
 the summary go to standard output.
 
+A source that refuses the run's requests, with a 403 or a 429, is carried over
+rather than failing the run: its reports are read back from the committed pages,
+as they were at the last good run. The run summary and the review worksheet name
+each source carried over, and the refusal. Refresh again once the site answers,
+since nothing it published meanwhile is listed. Why, and what a carried-over
+source loses, is in
+[ADR-016](architecture-decision-record.md#adr-016--carry-a-refusing-source-over-from-the-committed-pages).
+
 The task exits 0 on success, 1 when the run fails, and 2 for a usage error: an
 unknown argument, or a missing `YOUTUBE_API_KEY`. A failure the run expects,
 such as a source that changed shape or a blog that does not answer, prints what
@@ -248,16 +256,17 @@ is committed, so a blog being unreachable delays a refresh rather than breaking
 a deploy.
 
 Each run also writes `trip-report-review.md` at the repo root (gitignored). It
-opens with the objectives that are new on the catch-all page since the version
-the run replaced — what a refresh brought in, to place first — then lists the
-objectives nothing could place, the ones listed in more than one region, names
-split into separate mountains, the ones placed by inference alone (about one in
-ten of which is expected to be wrong), near-miss names that may be duplicates,
-and names written without their "Mount" or "Peak" beside the objective that has
-it. The last two are candidates for `ALIASES`, never merged automatically; a
-pair confirmed to be two places goes in `DISTINCT_NAMES` instead, so it is not
-offered again. It ends with every name dropped as out of scope and why, to catch
-a peak excluded by mistake. Work through it and record the decisions in
+opens with the sources carried over, if any, then the objectives that are new on
+the catch-all page since the version the run replaced — what a refresh brought
+in, to place first — then lists the objectives nothing could place, the ones
+listed in more than one region, names split into separate mountains, the ones
+placed by inference alone (about one in ten of which is expected to be wrong),
+near-miss names that may be duplicates, and names written without their "Mount"
+or "Peak" beside the objective that has it. The last two are candidates for
+`ALIASES`, never merged automatically; a pair confirmed to be two places goes in
+`DISTINCT_NAMES` instead, so it is not offered again. It ends with every name
+dropped as out of scope and why, to catch a peak excluded by mistake. Work
+through it and record the decisions in
 [scripts/trip-report-index/curation.ts](../scripts/trip-report-index/curation.ts)
 — that file, and the blogs themselves, are the only correct places to fix a
 wrong entry. Editing a generated `.md` is pointless; the next run overwrites it.

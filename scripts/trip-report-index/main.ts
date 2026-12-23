@@ -57,7 +57,7 @@ async function main(): Promise<void> {
   if (run.dryRun) {
     for (const step of run.plan.steps) console.log(indent(stepLine(step, true, cwd)))
   }
-  await writeFile(REVIEW_PATH, renderReview(run.result, startedAt, { newlyUnsorted: run.newlyUnsorted }), 'utf8')
+  await writeFile(REVIEW_PATH, renderReview(run.result, startedAt, { newlyUnsorted: run.newlyUnsorted, carried: run.carried }), 'utf8')
   printSummary(run, cwd)
 }
 

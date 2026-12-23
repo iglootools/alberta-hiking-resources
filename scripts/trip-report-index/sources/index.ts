@@ -44,9 +44,15 @@ export function readCredentials(env: NodeJS.ProcessEnv): Credentials {
 export interface SourceAdapter extends Source {
   readonly scrape: (fetchText: Fetcher, credentials: Credentials) => Promise<RawReport[]>
   readonly minimumReports: number
+  /**
+   * False for a source whose 403 means a fault of ours rather than a site
+   * refusing automated clients, so it fails the run rather than being carried
+   * over from the committed pages (carried.ts). Carried over when left out.
+   */
+  readonly carryOverWhenRefused?: false
 }
 
-type Scraper = Pick<SourceAdapter, 'scrape' | 'minimumReports'>
+type Scraper = Pick<SourceAdapter, 'scrape' | 'minimumReports' | 'carryOverWhenRefused'>
 
 /** How each source is read. Keyed by id, so a source the catalog lists cannot be left without one. */
 const SCRAPERS: Readonly<Record<SourceId, Scraper>> = {
@@ -60,7 +66,13 @@ const SCRAPERS: Readonly<Record<SourceId, Scraper>> = {
     minimumReports: 1000
   },
   goldenscrambles: { scrape: scrapeGoldenScrambles, minimumReports: 400 },
-  annie: { scrape: scrapeAnnie, minimumReports: 150 },
+  annie: {
+    scrape: scrapeAnnie,
+    minimumReports: 150,
+    // The YouTube Data API answers 403 for a bad key or a spent quota, which a
+    // carried-over run would hide.
+    carryOverWhenRefused: false
+  },
   virtualhiker: { scrape: scrapeVirtualHiker, minimumReports: 100 },
   sonnybou: {
     scrape: scrapeSonnyBou,

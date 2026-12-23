@@ -8,8 +8,13 @@ import type { SourceId } from './sources/catalog.ts'
 import { REGION_MAP, REGION_PRIORITY, rankIn } from './sources/catalog.ts'
 import { OUT_OF_SCOPE, areNeighbours } from './regions.ts'
 
-/** The region id or OUT_OF_SCOPE the report's own source files it under, or undefined when it files it nowhere we map. */
+/**
+ * The region id or OUT_OF_SCOPE the report's own source files it under, or
+ * undefined when it files it nowhere we map. A report carried over from the
+ * committed pages has the region they credited its source with instead.
+ */
 export function mappedRegionOf(report: RawReport): string | undefined {
+  if (report.carriedRegion) return report.carriedRegion
   return report.sourceRegion ? REGION_MAP[report.sourceId]?.[report.sourceRegion] : undefined
 }
 

@@ -24,6 +24,12 @@ export interface RawReport {
   readonly objectives: readonly string[]
   /** The source's own region label, before mapping onto our taxonomy. */
   readonly sourceRegion?: string
+  /**
+   * The region id the committed pages credit the source with, for a report
+   * carried over from them because its source refused the run (carried.ts).
+   * Stands in for `sourceRegion`, which the pages do not keep.
+   */
+  readonly carriedRegion?: string
   /** A finer locality the source published, e.g. Explor8ion's "High Rock Range". */
   readonly subRange?: string
   /**
@@ -120,6 +126,14 @@ export interface Dropped {
   readonly name: string
   readonly reason: 'curated' | 'filed-elsewhere' | 'outside'
   readonly sourceIds: readonly SourceId[]
+  readonly url: string
+}
+
+/** A source that refused the run, and how many reports it kept from the committed pages (carried.ts). */
+export interface CarriedSource {
+  readonly label: string
+  readonly reportCount: number
+  readonly status: number
   readonly url: string
 }
 
