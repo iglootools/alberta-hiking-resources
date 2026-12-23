@@ -19,10 +19,9 @@ dev = [
 exclude-newer = "14 days"
 # Each exception lets one release through before it is 14 days old: remove it on
 # the date given, when the release clears the hold.
-# - markdown-it-py 4.4.0, uploaded 2026-12-16, already locked: on 2026-12-31.
 # - typer 0.29.5, uploaded 2026-12-18, which the iglootools command requires: on
 #   2027-01-02.
-exclude-newer-package = { markdown-it-py = "2026-12-17T00:00:00Z", typer = "2026-12-19T00:00:00Z" }
+exclude-newer-package = { typer = "2026-12-19T00:00:00Z" }
 package = false
 
 # The checks iglootools runs (guidelines/project-setup/mise.md in iglootools/common, "Run
