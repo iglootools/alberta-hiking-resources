@@ -75,9 +75,6 @@ export const ALIASES: Readonly<Record<string, string>> = {
   // Spelling variants of one peak.
   'mount hoffman': 'mount hoffmann',
   'tallus hill': 'talus hill',
-  // Explor8ion's inversion without the comma, which displayName cannot undo.
-  'folk mount': 'mount folk',
-  'harrison mount': 'mount harrison',
   'belleview hill': 'bellevue hill',
   'blue hill lookout': 'blue hill fire lookout',
   'opal ridge north': 'opal ridge north peak',
@@ -349,9 +346,9 @@ export const REGION_OVERRIDES: RegionOverrides = {
 
   // --- Across the divide ---
   'jumbo pass': 'bc-rockies-purcells',
-  'king george mount': 'bc-rockies-purcells',
-  'prince george mount': 'bc-rockies-purcells',
-  'princess mary mount': 'bc-rockies-purcells',
+  'mount king george': 'bc-rockies-purcells',
+  'mount prince george': 'bc-rockies-purcells',
+  'mount princess mary': 'bc-rockies-purcells',
   'proctor mount planner peak': 'bc-rockies-purcells',
   'beaverhead peak': 'rogers-pass-selkirks',
   'little sir donald': 'rogers-pass-selkirks',
@@ -418,7 +415,8 @@ export const REGION_OVERRIDES: RegionOverrides = {
 
   // --- The Ghost and the Front Ranges ---
   'wildcat': 'ghost-front-ranges',
-  'pringle mount': 'ghost-front-ranges', // "on my way to the Ghost Wilderness and Ya Ha Tinda"
+  // Off Richards Road by Waiparous, which Bob Spirko files under Kananaskis.
+  'mount pringle': 'ghost-front-ranges',
 
   // --- BC Rockies and the Purcells ---
   'farnham glacier overland': 'bc-rockies-purcells',
