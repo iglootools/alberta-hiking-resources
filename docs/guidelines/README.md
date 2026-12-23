@@ -133,12 +133,7 @@ never reaches the site, and the release workflow reports "no release" when it
 is dispatched. The trip report index refreshes of 2026-11-26 were typed
 `chore:` and waited on a later release.
 
-**Checked by:** `lint-commits` (`docs-published`), which fails a `docs:` commit
-that changes `content/**` (`published` in
-[pyproject.toml](../../pyproject.toml)).
-
-**Not checked:** a `chore:` or other type on a change to `content/` fails no
-check, so a regenerated page relies on this rule.
+**Checked by:** `lint-commits`. **Not checked:** not written yet.
 
 ### Publish every content section to llms.txt
 
@@ -152,14 +147,15 @@ content section adds its llms section too.
 filters match. A folder with no section is left out of both files, with no
 warning. That is how every Accommodation page went missing.
 
-**Checked by:** `lint-typecheck`, through the `unindexedFolders` check in
-`nuxt.config.ts`, which throws
-on every dev, build and typecheck when a folder has no matching section. It
-compares filter values exactly, so a section that filters the folder some other
-way, such as by a subpath or with another operator, does not satisfy it. Keep
-the check whole rather than teaching it to skip a folder: content that should
-stay out of `llms.txt` departs from this rule, and is recorded under
-[Exceptions](#exceptions) like any other departure.
+**Checked by:** `lint-typecheck`.
+
+- **The check is `unindexedFolders` in `nuxt.config.ts`**, which throws on every
+  dev, build and typecheck when a folder has no matching section. It compares
+  filter values exactly, so a section that filters the folder some other way,
+  such as by a subpath or with another operator, does not satisfy it. Keep the
+  check whole rather than teaching it to skip a folder: content that should stay
+  out of `llms.txt` departs from this rule, and is recorded under
+  [Exceptions](#exceptions) like any other departure.
 
 ## Documentation
 
