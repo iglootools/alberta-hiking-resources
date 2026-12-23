@@ -7,7 +7,6 @@ exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for 
 exclude-newer-span = "P14D"
 
 [options.exclude-newer-package]
-markdown-it-py = "2026-12-17T00:00:00Z"
 typer = "2026-12-19T00:00:00Z"
 
 [[package]]
@@ -23,7 +22,7 @@ dev = [
 [package.metadata]
 
 [package.metadata.requires-dev]
-dev = [{ name = "iglootools", git = "https://github.com/iglootools/common?rev=v6.1.0" }]
+dev = [{ name = "iglootools", git = "https://github.com/iglootools/common?rev=v6.2.0" }]
 
 [[package]]
 name = "annotated-doc"
@@ -54,8 +53,8 @@ wheels = [
 
 [[package]]
 name = "iglootools"
-version = "6.1.0"
-source = { git = "https://github.com/iglootools/common?rev=v6.1.0#58cc7528146da95405f717f2d2154808d6ba34e6" }
+version = "6.2.0"
+source = { git = "https://github.com/iglootools/common?rev=v6.2.0#ffc8b6219d33cd529fb077286ab20d47bf63a339" }
 dependencies = [
     { name = "mermaid-ascii-diagrams" },
     { name = "pydeps" },
@@ -65,14 +64,14 @@ dependencies = [
 
 [[package]]
 name = "markdown-it-py"
-version = "4.4.0"
+version = "4.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "mdurl" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d6/42/7307c420a8571c10f5a10ecc9f5cccbb433093f4ba69e03f32efb09e05e6/markdown_it_py-4.4.0.tar.gz", hash = "sha256:fd3818d620986c906b06e15cd8d2013a55fe58c948ce1fe6f2ebf926145a0503", size = 266697, upload-time = "2026-12-16T14:30:19.294Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/16/fc/cee2c45553c9a9bf77d8b0c391560c556d7ed756b1f0bb35eb5d48db09ea/markdown_it_py-4.3.0.tar.gz", hash = "sha256:91a58fa5b72c71a40cf7177250fd767480d7a2bb3ac426ccfb76fb90305fdaaa", size = 242701, upload-time = "2026-11-10T16:18:30.467Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/18/9e/fe8e0e95757f448e97099819bdfcd0efeea28b85abb4944c13fa9165fe16/markdown_it_py-4.4.0-py3-none-any.whl", hash = "sha256:54aabf22be5c222fb6267aa11bed4c616658c7cee1ba0dc9bd87a1e3258395ad", size = 100181, upload-time = "2026-12-16T14:30:17.97Z" },
+    { url = "https://files.pythonhosted.org/packages/c9/31/5f0ac2f1a1c67423c995c731a11cd4ad05d081a2be969d74f868bdb9cc70/markdown_it_py-4.3.0-py3-none-any.whl", hash = "sha256:7aa1511a46c39138de78d9eba92ce47e63124d8003fc98b3a351909e04239efa", size = 96951, upload-time = "2026-11-10T16:18:28.975Z" },
 ]
 
 [[package]]

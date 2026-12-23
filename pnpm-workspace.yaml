@@ -71,3 +71,9 @@ allowBuilds:
   sharp: true
   unrs-resolver: false
   vue-demi: false
+
+# guidelines/project-setup/pnpm.md in iglootools/common, "Hold pnpm's resolution 14 days
+# with minimumReleaseAge": 14 days, in minutes. pnpm also checks the locked packages
+# against it, so a lock written without it fails `pnpm install` until it is resolved again
+# (`pnpm clean --lockfile`, then `pnpm install`).
+minimumReleaseAge: 20160
