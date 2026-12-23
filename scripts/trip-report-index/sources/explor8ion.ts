@@ -80,8 +80,8 @@ export async function scrapeExplor8ion(fetchText: Fetcher): Promise<RawReport[]>
     }
   }
 
-  // Trips the region pages omit. Their title comes from the slug, which is the
-  // same inverted style as the titles, so canon.ts handles it unchanged.
+  // Trips the region pages omit. Their title comes from the slug, which is
+  // inverted as the titles are (titleFromSlug).
   for (const location of sitemapLocations(await fetchText(SITEMAP))) {
     const url = new URL(decodeEntities(location))
     if (!url.pathname.startsWith('/trips/') || url.pathname === '/trips/') continue
@@ -107,6 +107,16 @@ async function rangeOf(fetchText: Fetcher, url: string): Promise<string | undefi
   return range ? `, ${range}` : undefined
 }
 
+/**
+ * A slug's words, capitalised: `rose-mount` gives "Rose, Mount", the inverted
+ * title the site prints for it, which canon.ts turns into "Mount Rose".
+ *
+ * The slug has lost the title's comma, and without it "Rose Mount" is a name
+ * of its own, an entry beside every blog's "Mount Rose". Only a trailing
+ * generic is inverted back: one mid-slug is the start of a second objective,
+ * as in `old-baldy-mount-mcdougall`.
+ */
 function titleFromSlug(slug: string): string {
-  return slug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
+  const title = slug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
+  return title.replace(/ (Mount|The)$/, ', $1')
 }

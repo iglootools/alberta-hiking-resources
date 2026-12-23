@@ -41,21 +41,29 @@ describe('scrapeSpirko', () => {
 })
 
 describe('scrapeExplor8ion', () => {
-  it('reads region pages, without the favourite mark, then the trips they omit', async () => {
+  it('reads region pages, without the favourite mark, then the trips they omit, uninverting their slugs', async () => {
     const region = '<li><a class="title" href="/trips/north-highwood-peak-mist-hills/">North Highwood Peak (+ Mist Hills)</a>'
       + '<p class="where">Aug 25, Highwood Range<span class="fav" title="A favourite">★</span></p></li>'
     const sitemap = '<urlset><url><loc>https://explor8ion.com/trips/north-highwood-peak-mist-hills/</loc></url>'
       + '<url><loc>https://explor8ion.com/trips/misty-mount/</loc></url>'
+      + '<url><loc>https://explor8ion.com/trips/mustang-hills-the/</loc></url>'
+      + '<url><loc>https://explor8ion.com/trips/old-baldy-mount-mcdougall/</loc></url>'
       + '<url><loc>https://explor8ion.com/trips/1234/</loc></url></urlset>'
     const reports = await scrapeExplor8ion(site({
       'https://explor8ion.com/regions/': '<a href="/regions/kananaskis-country/">Kananaskis Country</a>',
       'https://explor8ion.com/regions/kananaskis-country/': region,
       'https://explor8ion.com/sitemap-0.xml': sitemap,
-      'https://explor8ion.com/trips/misty-mount/': '<p>July 4, 2007, Misty Range Summit 2912 m</p>'
+      'https://explor8ion.com/trips/misty-mount/': '<p>July 4, 2007, Misty Range Summit 2912 m</p>',
+      'https://explor8ion.com/trips/mustang-hills-the/': '<p>An article</p>',
+      'https://explor8ion.com/trips/old-baldy-mount-mcdougall/': '<p>An article</p>'
     }))
     assert.deepEqual(reports.map(report => [report.objectives, report.sourceRegion, report.subRange]), [
       [['North Highwood Peak', 'Mist Hills'], 'kananaskis-country', 'Highwood Range'],
-      [['Misty Mount'], undefined, 'Misty Range']
+      // Inverted as the region pages print a title, for canon.ts to turn round.
+      [['Misty, Mount'], undefined, 'Misty Range'],
+      [['Mustang Hills, The'], undefined, undefined],
+      // A generic mid-slug starts a second objective, so it is left alone.
+      [['Old Baldy Mount Mcdougall'], undefined, undefined]
     ])
   })
 })

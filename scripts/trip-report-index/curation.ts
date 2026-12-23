@@ -46,6 +46,21 @@ export const REPORT_OBJECTIVES: Readonly<Record<string, readonly string[]>> = {
   // also catch any other "Unnamed" or "Mount Logan" a blog published later.
   'https://anugara.net/unnamed2.htm': ['Unnamed between Popes Peak and Mount Collier'],
   'https://anugara.net/logan.html': ['Mount Logan, Glacier National Park'],
+  // Three Red Mountains were one entry: Steven Song's in the South Chilcotins,
+  // which keeps the name; Nugara's in Two Medicine, Glacier National Park,
+  // Montana; and Golden Scrambles' in Cathedral Provincial Park, by Keremeos.
+  // Merged, Nugara's was on the Sea to Sky and Okanagan pages and not its own.
+  // Sonny Bou's is the same Montana peak, which Nugara followed his track up.
+  'https://anugara.net/redm.html': ['Red Mountain, Glacier National Park'],
+  'http://sonnybou.ca/ssbou2017/red.html': ['Red Mountain, Glacier National Park'],
+  'http://goldenscrambles.ca/summits/redmnt/redmnt.html': ['Red Mountain, Cathedral Park'],
+  // The Mount Rose by Armstrong, BC, beside Mount Swanson, not the North
+  // Highwood Range one every Kananaskis blog means. Spirko's report of it was
+  // listed under Kananaskis.
+  'http://bobspirko.ca/Hiking/BC/MtRoseSwanson/MtRoseSwanson.html': ['Mount Rose, Armstrong'],
+  'https://stevensong.com/coastal-interior-bc/okanagan/mount-rose-swanson/': ['Mount Rose, Armstrong'],
+  // "Bump" is the report's Beatty Bump, between Mount Beatty and Razor Flakes.
+  'https://explor8ion.com/trips/beatty-mount/': ['Mount Beatty', 'Beatty Bump', 'Razor Flakes'],
   // Trips abroad under common names, dropped by report for the same reason:
   // Paradise Peak on St. Martin and Santa María in Guatemala. Spectacular
   // Mountains' older pages name no locality, so its adapter cannot tell.
@@ -74,10 +89,10 @@ export const REPORT_OBJECTIVES: Readonly<Record<string, readonly string[]>> = {
 export const ALIASES: Readonly<Record<string, string>> = {
   // Spelling variants of one peak.
   'mount hoffman': 'mount hoffmann',
+  // Bob Spirko, Virtual Hiker, Adam Laycock and Steep Sheep spell the Ball
+  // Range peak with two Ls; the gazetteer and the rest with one.
+  'vermillion peak': 'vermilion peak',
   'tallus hill': 'talus hill',
-  // Explor8ion's inversion without the comma, which displayName cannot undo.
-  'folk mount': 'mount folk',
-  'harrison mount': 'mount harrison',
   'belleview hill': 'bellevue hill',
   'blue hill lookout': 'blue hill fire lookout',
   'opal ridge north': 'opal ridge north peak',
@@ -349,9 +364,9 @@ export const REGION_OVERRIDES: RegionOverrides = {
 
   // --- Across the divide ---
   'jumbo pass': 'bc-rockies-purcells',
-  'king george mount': 'bc-rockies-purcells',
-  'prince george mount': 'bc-rockies-purcells',
-  'princess mary mount': 'bc-rockies-purcells',
+  'mount king george': 'bc-rockies-purcells',
+  'mount prince george': 'bc-rockies-purcells',
+  'mount princess mary': 'bc-rockies-purcells',
   'proctor mount planner peak': 'bc-rockies-purcells',
   'beaverhead peak': 'rogers-pass-selkirks',
   'little sir donald': 'rogers-pass-selkirks',
@@ -418,7 +433,8 @@ export const REGION_OVERRIDES: RegionOverrides = {
 
   // --- The Ghost and the Front Ranges ---
   'wildcat': 'ghost-front-ranges',
-  'pringle mount': 'ghost-front-ranges', // "on my way to the Ghost Wilderness and Ya Ha Tinda"
+  // Off Richards Road by Waiparous, which Bob Spirko files under Kananaskis.
+  'mount pringle': 'ghost-front-ranges',
 
   // --- BC Rockies and the Purcells ---
   'farnham glacier overland': 'bc-rockies-purcells',
@@ -694,5 +710,28 @@ export const REGION_OVERRIDES: RegionOverrides = {
   'west coast trail': 'vancouver-island',
   // Near Houston, BC. Spirko's index links a misspelled URL that 404s, so
   // its locality line, which says so, cannot be read.
-  'barrett hat': 'out-of-scope'
+  'barrett hat': 'out-of-scope',
+
+  // --- From the placement audit, December 2026 ---
+  // A random sample of 48 placements, each checked against its reports and
+  // an independent source. Most were wrong by a weak inference.
+  // Nugara's North Towers trip is from Big Bend on the Icefields Parkway; his
+  // one linked report pulled it into the Siffleur as well.
+  'north towers of mount saskatchewan': 'icefields-parkway',
+  // Red Rock Canyon over Anderson, Lost, Kootenai Brown and Bauerman, out by
+  // Blakiston Creek: all of it inside Waterton.
+  'anderson peak traverse': 'waterton',
+  // In the Clark Range of the BC Flathead, reached by the Flathead FSR; the
+  // name's position falls near enough the Castle to vote for it too.
+  'packhorse peak': 'bc-rockies-purcells',
+  // The High Rock Range one at the Oldman headwaters, in the Beehive Natural
+  // Area, south of the Highwood. Explor8ion's Kananaskis region reaches it.
+  'beehive mountain': 'crowsnest-castle',
+  // In the Ball Range, west of the Divide in Kootenay National Park, climbed
+  // from Highway 93 South. Bob Spirko and Kane's list file it under Banff.
+  'vermilion peak': 'kootenay',
+  // The Red Mountains named apart in REPORT_OBJECTIVES.
+  'red mountain glacier national park': 'glacier-montana',
+  'red mountain cathedral park': 'okanagan',
+  'mount rose armstrong': 'okanagan'
 }
