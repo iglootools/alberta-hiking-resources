@@ -27,7 +27,7 @@ it adds no dependency. It never touches the network.
 
 | Paths | Holds |
 |---|---|
-| `scripts/trip-report-index/test/` | the trip report index, mostly its failure paths: a scrape that degrades quietly is the failure that matters there, and the one a normal run cannot show |
+| `scripts/trip-report-index/test/` | the trip report index, mostly its failure paths, since a normal run does not show a scrape that degrades quietly |
 | `scripts/avalanche-stations/test/` | the avalanche station list: parsing it, placing each station in a region, and writing the block into the weather pages |
 | `app/**/*.test.ts` | the app's utilities |
 | `server/**/*.test.ts` | the server's utilities, such as the MCP pages |
@@ -61,8 +61,7 @@ Check the SEO and social-preview surface by hand after upgrading
 Content pages use auto-generated OG images via `nuxt-og-image` and the Takumi
 renderer, using the **`Docs` community template**, ejected and renamed to
 `ContentPage` (`app/components/OgImage/ContentPage.takumi.vue`). The landing
-page uses a custom static image (`public/images/og.png`) for a more branded
-social preview.
+page uses a custom static image (`public/images/og.png`).
 
 > **The `Docs` template is _ejected_, and must stay ejected.** nuxt-og-image v6
 > only ships community templates for dev — production builds fail with
