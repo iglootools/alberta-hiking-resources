@@ -158,10 +158,10 @@ too: it is the run's report, not a change to the site.
 | --- | --- | --- |
 | Entry | `main.ts`, `cli.ts` | Read argv, the environment and the clock, parse options, print, write the review worksheet, pick the exit code |
 | Handler | `run.ts`, `plan.ts` | Run one index: check, read, decide the plan (`plan.ts`, pure), carry it out, return the result |
-| Edges | `fetch.ts`, `pages.ts`, `carried.ts`, `checks.ts` | The HTTP cache, the page files, a refusing source's reports read back from them, the consistency checks on hand-written content |
+| Effects | `fetch.ts`, `pages.ts`, `carried.ts`, `checks.ts` | The HTTP cache, the page files, a refusing source's reports read back from them, the consistency checks on hand-written content |
 | Sources | `sources/index.ts`, `sources/catalog.ts`, `sources/<id>.ts`, `sources/wordpress.ts`, `sources/selfhosted-wordpress.ts` | The registry; what the core knows of each source; one adapter per blog; the two WordPress readers adapters share |
 | Reference data | `guidebooks.ts`, `gazetteer.ts`, `basemap.ts` | The tick-lists, the place names, the Natural Earth basemap |
-| Core | `types.ts`, `regions.ts`, `sections.ts`, `canon.ts`, `areas.ts`, `html.ts`, `curation.ts`, `stated.ts`, `build.ts`, `inference.ts`, `geo.ts`, `region-map.ts` | Pure functions over the values the edges read |
+| Core | `types.ts`, `regions.ts`, `sections.ts`, `canon.ts`, `areas.ts`, `html.ts`, `curation.ts`, `stated.ts`, `build.ts`, `inference.ts`, `geo.ts`, `region-map.ts` | Pure functions over the values the effects read |
 | Output | `render.ts`, `review.ts`, `output.ts`, `errors.ts` | Page Markdown, the curation worksheet, every printed word (progress, steps, summary, errors), the typed errors as kinds and fields |
 
 The rules the layout keeps:
