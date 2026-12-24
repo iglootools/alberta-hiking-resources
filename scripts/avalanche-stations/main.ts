@@ -8,7 +8,7 @@
  * region's weather page (run.ts). Like the trip report index it is run by
  * hand and its output committed, never run by CI or at build time.
  *
- * This file is the command line's edge: it parses the arguments, reads the
+ * This file is the entry point: it parses the arguments, reads the
  * environment and the repository's location, and prints. The result goes to
  * standard output, and a failure to standard error with exit code 1, or 2 for
  * a usage error.

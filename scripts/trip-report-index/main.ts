@@ -10,7 +10,7 @@
  * Besides the pages, it draws the region map the section index pages show
  * (region-map.ts), since the map's shapes come from the same placements.
  *
- * This file is the command line's edge: it reads the command line, the
+ * This file is the entry point: it reads the command line, the
  * environment, the clock and the repository's location, prints the run's
  * progress, steps and summary as output.ts words them, writes the review
  * worksheet, and reports a failure with its exit code. The result (a dry run's
