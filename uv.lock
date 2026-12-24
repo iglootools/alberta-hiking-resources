@@ -22,7 +22,7 @@ dev = [
 [package.metadata]
 
 [package.metadata.requires-dev]
-dev = [{ name = "iglootools", git = "https://github.com/iglootools/common?rev=v6.3.0" }]
+dev = [{ name = "iglootools", git = "https://github.com/iglootools/common?rev=v6.4.0" }]
 
 [[package]]
 name = "annotated-doc"
@@ -53,8 +53,8 @@ wheels = [
 
 [[package]]
 name = "iglootools"
-version = "6.3.0"
-source = { git = "https://github.com/iglootools/common?rev=v6.3.0#e1d36f50b8867f874bab477167c937bfd311121c" }
+version = "6.4.0"
+source = { git = "https://github.com/iglootools/common?rev=v6.4.0#012598766c478c2c860b7af38639ec41a616d423" }
 dependencies = [
     { name = "mermaid-ascii-diagrams" },
     { name = "pydeps" },
