@@ -40,13 +40,12 @@ Read the linked document in full before changing files under these paths.
 This is not a Python project as
 [python-tooling.md](https://github.com/iglootools/common/blob/main/guidelines/project-setup/python-tooling.md)
 defines one: `pyproject.toml` only installs the iglootools command. The
-Python-only guidelines do not apply. The ty-lsp plugin is enabled in
-[.claude/settings.json](../../.claude/settings.json), as in every project, but
-has no Python of the project's own to serve.
+Python-only guidelines do not apply.
 
-That leaves an assistant here with no language server for the app to resolve
-symbols against. The `.mcp.json` servers ground answers about Nuxt and this
-app's resolved config instead, as
+The ty-lsp plugin is enabled in
+[.claude/settings.json](../../.claude/settings.json), as in every project, but
+no language server resolves the app's own symbols. The `.mcp.json` servers
+answer questions about Nuxt and this app's resolved config instead, as
 [setup-development-environment.md](../setup-development-environment.md#ai-assistant-setup-mcp)
 describes, until a Vue/TS LSP plugin becomes available at project scope.
 
@@ -61,9 +60,9 @@ these updates.
 
 **Why:** they carry no release timestamp. The base preset's
 `minimumReleaseAgeBehaviour: "timestamp-optional"` is documented to let such
-updates through, which would make the exemption redundant, but nobody has yet
-seen on the Dependency Dashboard that it does for these three. Until then the
-exemption keeps an undated update from waiting on a hold it can never satisfy.
+updates through, but nobody has yet seen on the Dependency Dashboard that it
+does for these three. Until then, the exemption keeps an undated update from
+waiting on a hold it can never satisfy.
 
 **Retires when:** the preset alone is seen to suffice: remove the packageRule
 and the `lockFileMaintenance` override, and check on the Dependency Dashboard
@@ -85,15 +84,15 @@ and
   native `sqlite3` binding from `registry.npmmirror.com`, a third-party host
   the project does not control, with no checksum.
 
-**Why:** the holes are tolerable only because nothing can start that way:
-StackBlitz cannot run this project, as
+**Why:** the holes are tolerable only because StackBlitz cannot run this
+project, as
 [setup-development-environment.md](../setup-development-environment.md#stackblitz-does-not-currently-work)
-records. The mirror stays because it is what gets the boot as far as it goes,
-so that the day WebContainer allows native addons the project simply starts.
+records. The mirror stays so that the project starts as soon as WebContainer
+allows native addons.
 
 **Retires when:** StackBlitz becomes able to run the project. Close both holes
-*before* anyone relies on it, not after: install from the lock, and fetch the
-`sqlite3` binding from its own release or drop the mirror.
+*before* anyone relies on it: install from the lock, and fetch the `sqlite3`
+binding from its own release or drop the mirror.
 
 ### Install the dev container's mise unpinned, from its apt repository
 
@@ -104,9 +103,9 @@ release mise's apt repository carries when the container is built.
 
 **Why:** that repository's index carries only the current release, so a pinned
 `apt-get install mise=<version>` would fail the day the version is superseded,
-and it is GPG-verified, unlike `curl | sh`. mise is not what is pinned but what
-reads the pins: the tools come from `mise.toml` and `mise.lock` whichever mise
-installs them. The full reasoning is in
+and it is GPG-verified, unlike `curl | sh`. The tools themselves are pinned in
+`mise.toml` and `mise.lock`, whichever mise installs them. The full reasoning is
+in
 [setup-development-environment.md](../setup-development-environment.md#what-the-dev-container-installs-and-why).
 
 **Retires when:** mise itself needs a pin, such as a `mise.lock` format only
@@ -117,21 +116,20 @@ against its `SHASUMS256.txt`, as that section describes.
 
 ### Type every change to `content/` as `feat(content)` or `fix(content)`
 
-The pages under `content/` are the site, not documentation about the project,
-so a commit that changes them is typed as a change to the product, as common's
+The pages under `content/` are the site, not documentation about the project, so
+a commit that changes them is typed as a change to the product, as common's
 [Type a change users read as `feat:` or `fix:`, never `docs:`](https://github.com/iglootools/common/blob/main/guidelines/coding/git.md#type-a-change-users-read-as-feat-or-fix-never-docs)
-asks: `feat(content): ...` for new or refreshed content, `fix(content): ...`
-for a correction. That holds for generated pages too. A trip report index or
-avalanche station refresh is `feat(content): refresh the trip report index`,
-not `chore:`. `docs:` stays for `docs/`, `CONTRIBUTING.md`, `AGENTS.md` and the
-other files about the project.
+asks: `feat(content): ...` for new or refreshed content, `fix(content): ...` for
+a correction. Generated pages are no different: a trip report index or avalanche
+station refresh is `feat(content): refresh the trip report index`, not `chore:`.
+`docs:` stays for `docs/`, `CONTRIBUTING.md`, `AGENTS.md` and the other files
+about the project.
 
 **Why:** `.releaserc.json` uses semantic-release's default rules, which cut a
 release only for `feat:`, `fix:` and `perf:`, and `publish.yml` deploys only a
 release tag. A content change typed `docs:` or `chore:` merges to `main` but
-never reaches the site, and the release workflow reports "no release" when it
-is dispatched. The trip report index refreshes of 2026-11-26 were typed
-`chore:` and waited on a later release.
+never reaches the site, and the release workflow reports "no release" when it is
+dispatched.
 
 **Checked by:** `lint-commits`. **Not checked:** not written yet.
 
@@ -145,17 +143,16 @@ content section adds its llms section too.
 **Why:** the site publishes all of its content to agents through `llms.txt` and
 `llms-full.txt`, and `@nuxt/content` emits only the documents some section's
 filters match. A folder with no section is left out of both files, with no
-warning. That is how every Accommodation page went missing.
+warning, as every Accommodation page once was.
 
 **Checked by:** `lint-typecheck`.
 
 - **The check is `unindexedFolders` in `nuxt.config.ts`**, which throws on every
   dev, build and typecheck when a folder has no matching section. It compares
   filter values exactly, so a section that filters the folder some other way,
-  such as by a subpath or with another operator, does not satisfy it. Keep the
-  check whole rather than teaching it to skip a folder: content that should stay
-  out of `llms.txt` departs from this rule, and is recorded under
-  [Exceptions](#exceptions) like any other departure.
+  such as by a subpath or with another operator, does not satisfy it. Do not
+  teach the check to skip a folder: record content that should stay out of
+  `llms.txt` under [Exceptions](#exceptions).
 
 ## Documentation
 
