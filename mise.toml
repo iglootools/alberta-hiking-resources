@@ -249,4 +249,8 @@ run = "uv run --no-sync iglootools repo test"
 description = "Run the package.json test script"
 run = "uv run --no-sync iglootools repo test pnpm"
 
+[tasks.renovate-dry-run]
+description = "List the updates Renovate would propose, from this checkout, without writing anything"
+run = "uv run --no-sync iglootools repo renovate-dry-run"
+
 # END IGLOOTOOLS TASKS
