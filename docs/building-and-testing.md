@@ -19,10 +19,10 @@
 
 ## Task reference
 
-[mise.toml](../mise.toml) and [mise-tasks/](../mise-tasks/) define the tasks,
-and the checks run through `iglootools`, configured under `[tool.iglootools]` in
-[pyproject.toml](../pyproject.toml). Tasks are named by family, so the
-name says what a task does:
+[mise.toml](../mise.toml) defines the tasks, and the checks run through
+`iglootools`, configured under `[tool.iglootools]` in
+[pyproject.toml](../pyproject.toml). Tasks are named by family, so the name says
+what a task does:
 
 | Family | What it does | Run them all with |
 |---|---|---|
