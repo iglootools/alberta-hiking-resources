@@ -1,21 +1,21 @@
 [tools]
-dprint = "0.66.1"
-node = "26.14.0"
-pnpm = "12.26.0"
-rumdl = "0.3.10"
+dprint = "0.67.1"
+node = "26.15.0"
+pnpm = "12.29.0"
+rumdl = "0.4.2"
 # Renovate, for lint-renovate-config and renovate-dry-run (guidelines/project-setup/dependency-automation.md
 # in iglootools/common, "Validate and preview the config with Renovate itself").
 # trust_policy_excludes exempts one release published by hand without provenance. Drop the
 # exclusion once Renovate no longer resolves to @yarnpkg/libzip@3.2.2; reviewed in
 # iglootools/common's mise.toml.
-"npm:renovate" = { version = "45.12.1", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"], allow_builds = ["re2"] }
-shellcheck = "0.11.0"
+"npm:renovate" = { version = "45.32.4", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"], allow_builds = ["re2"] }
+shellcheck = "0.12.0"
 arbitre = "3.1.0"
 # python and uv run the shared iglootools commands, a dev dependency in pyproject.toml
 # (guidelines/project-setup/iglootools-cli.md in iglootools/common). This is not a Python
 # project: nothing else here uses them.
-python = "3.15.2"
-uv = "0.13.12"
+python = "3.15.3"
+uv = "0.13.15"
 
 [env]
 # guidelines/project-setup/python-tooling.md in iglootools/common, "Pin uv to mise's interpreter
