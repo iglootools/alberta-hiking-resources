@@ -24,7 +24,7 @@ each workflow runs):
    configured in [.releaserc.json](../.releaserc.json) with
    `branches: ["main"]`, which analyses the commits and creates a version tag.
 2. [`publish.yml`](../.github/workflows/publish.yml) then runs
-   `mise run build-pages` (`nuxt build --preset github_pages`) in its `build`
+   `pnpm build:pages` (`nuxt build --preset github_pages`) in its `build`
    job, which uploads the result, and its `deploy` job deploys it to GitHub
    Pages. If only `deploy` fails, retry it with **Re-run failed jobs**
    (`gh run rerun <run-id> --failed`): re-running the whole run uploads a
@@ -85,9 +85,9 @@ gh workflow run release.yml
 gh run list --workflow release.yml
 ```
 
-Both run `mise run ci-release` (with `--dry-run` for the preview), which
-installs the dependencies and runs semantic-release. Outside CI,
-semantic-release only ever reports what it would release.
+Both install the dependencies and run semantic-release, with `--dry-run` for the
+preview. Outside CI, `mise run release` does the same, but semantic-release only
+ever reports what it would release.
 
 Re-deploy an existing tag without cutting a new release:
 
