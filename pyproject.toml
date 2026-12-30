@@ -9,7 +9,7 @@ requires-python = ">=3.15.3,<3.16"
 
 [dependency-groups]
 dev = [
-  "iglootools @ git+https://github.com/iglootools/common@v6.21.0",
+  "iglootools @ git+https://github.com/iglootools/common@v7.0.0",
 ]
 
 # A virtual project: uv installs the dependency group, and builds nothing from this one.
@@ -42,6 +42,7 @@ published = ["content/**"]
 # (docs/guidelines/link-checking.md).
 paths = ["./docs/**/*.md", "./README.md", "./AGENTS.md", "./CONTRIBUTING.md"]
 
-[tool.iglootools.tasks]
+[tool.iglootools.commands.preflight.build]
 # A page that fails to build is a broken page, so the build is a check.
-preflight = ["build"]
+run = "pnpm build"
+description = "Build the Nuxt application"

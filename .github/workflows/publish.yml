@@ -87,7 +87,11 @@ jobs:
         if: steps.release.outputs.skip != 'true'
         run: mise install --locked
 
-      - run: mise run build-pages
+      - name: Install the dependencies
+        if: steps.release.outputs.skip != 'true'
+        run: mise deps install
+
+      - run: mise exec -- pnpm build:pages
         if: steps.release.outputs.skip != 'true'
 
       # The old deploy.sh used `gh-pages --dotfiles --nojekyll -d .output/public` to push to a gh-pages branch.

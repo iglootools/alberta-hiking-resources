@@ -48,17 +48,21 @@ jobs:
           # (workflows.md › Turn the mise cache off, in iglootools/common).
           cache: false
 
-      - name: Release
+      - name: Install the dependencies
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # A stale uv.lock fails instead of being re-resolved (python-tooling.md in
           # iglootools/common).
           UV_LOCKED: 1
+        run: mise deps install
+
+      - name: Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Empty for repository_dispatch, which always releases.
           DRY_RUN: ${{ inputs.dry-run }}
         run: |
           if [ "$DRY_RUN" = true ]; then
-            mise run ci-release --dry-run
+            pnpm exec semantic-release --dry-run
           else
-            mise run ci-release
+            pnpm exec semantic-release
           fi

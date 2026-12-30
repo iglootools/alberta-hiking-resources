@@ -67,7 +67,7 @@ the stack itself is described in [architecture.md](architecture.md).
   `mise.toml`, not from the workflow.
 
 - [mise](https://mise.jdx.dev) (`mise.toml` + `mise.lock`) pins Node/pnpm and
-  acts as the task runner (`mise run ci-preflight/dev/build`), wrapping the npm
+  acts as the task runner (`mise run preflight/dev/build`), wrapping the npm
   scripts.
 
 - A `test` script, which the template does not have, runs the project's tests

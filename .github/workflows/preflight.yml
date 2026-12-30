@@ -40,5 +40,8 @@ jobs:
           # renovate: datasource=github-releases depName=jdx/mise
           version: 2026.12.15
 
-      - name: CI
-        run: mise run ci-preflight
+      - name: Install the dependencies
+        run: mise deps install
+
+      - name: Preflight
+        run: uv run --no-sync iglootools repo preflight

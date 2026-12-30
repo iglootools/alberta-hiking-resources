@@ -28,7 +28,7 @@ sudo rm -rf /var/lib/apt/lists/*
 # otherwise prompt interactively on a container nobody is watching.
 mise trust
 mise install
-mise run install
+mise deps install
 
 # Put the pinned toolchain on PATH for interactive shells too, so `pnpm`, `node`
 # and `mise run <task>` work in the container's terminal.

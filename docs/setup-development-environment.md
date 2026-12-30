@@ -36,7 +36,7 @@ that nobody has to rediscover it.
 
 A full Linux container defined by
 [.devcontainer/devcontainer.json](../.devcontainer/devcontainer.json), so every
-native dependency compiles and the whole `mise run ci-preflight` pipeline —
+native dependency compiles and the whole `mise run preflight` pipeline —
 lints, tests, build — runs exactly as it does locally and in CI.
 
 It installs mise and then defers to [mise.toml](../mise.toml) and
@@ -128,7 +128,6 @@ pnpm versions ([mise.toml](../mise.toml)) and acts as the task runner.
 
     ```bash
     mise install
-    mise run install
     ```
 
 2. Start the development server:
@@ -353,7 +352,7 @@ upstream already makes — and would stop tracking it if their recommendation
 changes.
 
 The exception worth knowing about is `native`, which uses Node's built-in
-`node:sqlite` and so needs no addon anywhere. A full `mise run ci-preflight` on
+`node:sqlite` and so needs no addon anywhere. A full `mise run preflight` on
 the pinned Node 26 passes with it, `better-sqlite3` never loaded, which would
 let that dependency go along with the `build-essential` and `python3` that
 [.devcontainer/setup.sh](../.devcontainer/setup.sh) installs to build it. It is
