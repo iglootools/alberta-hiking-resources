@@ -56,3 +56,5 @@ logs
 # checkout of another branch, so leaving them untracked makes the main checkout
 # look dirty to `git status` and to `iglootools workspace sync`.
 .claude/worktrees/
+.claude/settings.local.json
+mise.local.toml
