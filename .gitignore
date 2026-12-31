@@ -54,7 +54,7 @@ logs
 
 # Worktrees Claude Code creates for agents and isolated branches. Each is a full
 # checkout of another branch, so leaving them untracked makes the main checkout
-# look dirty to `git status` and to `iglootools workspace sync`.
+# look dirty to `git status` and to `iglootools workspace checkouts sync`.
 .claude/worktrees/
 .claude/settings.local.json
 mise.local.toml

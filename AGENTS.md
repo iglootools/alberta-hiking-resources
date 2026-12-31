@@ -6,11 +6,11 @@ template and deployed to GitHub Pages. mise installs the tools.
 
 ## Commands
 
-- `uv run --no-sync iglootools repo preflight --quick`: every lint and the fast
-  tests, before each commit.
-- `uv run --no-sync iglootools repo preflight`: every lint and test CI runs, and
-  the build, every few commits and before review.
-- `uv run --no-sync iglootools repo fmt` after editing any file.
+- `uv run --no-sync iglootools repo checks preflight --quick`: every lint and
+  the fast tests, before each commit.
+- `uv run --no-sync iglootools repo checks preflight`: every lint and test CI
+  runs, and the build, every few commits and before review.
+- `uv run --no-sync iglootools repo checks fmt` after editing any file.
 - `mise deps install` in a new clone or worktree, before any of them.
 - `mise run dev` serves the site locally.
 - `mise tasks` lists the other tasks, such as those that rebuild the trip index.
@@ -49,7 +49,7 @@ project's other guidelines files.
 The pages under `content/` are what users read, so a commit changing them is a
 `feat:` or a `fix:`, never a `docs:`, as
 [git.md](https://github.com/iglootools/common/blob/main/guidelines/coding/git.md)
-asks; `iglootools repo lint commits` checks it.
+asks; `iglootools repo checks lint commits` checks it.
 
 ## Where things are
 
