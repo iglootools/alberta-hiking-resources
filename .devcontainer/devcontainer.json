@@ -1,6 +1,6 @@
 {
-  // For GitHub Codespaces and local Docker, where `mise run preflight` runs. Not
-  // CodeSandbox, and not a StackBlitz alternative: docs/setup-development-environment.md.
+  // For GitHub Codespaces and local Docker, where `iglootools repo checks preflight` runs.
+  // Not CodeSandbox, and not a StackBlitz alternative: docs/setup-development-environment.md.
   "name": "Alberta Hiking Resources",
 
   // A plain Ubuntu base: mise installs Node and pnpm from mise.lock. 26.04 runs ahead of
