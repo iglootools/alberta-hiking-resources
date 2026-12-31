@@ -22,8 +22,8 @@ how to run the tests is in
 
 ## Suites
 
-There is one suite, run by `mise run test` with Node's built-in test runner, so
-it adds no dependency. It never touches the network.
+There is one suite, run by `iglootools repo checks test` with Node's built-in
+test runner, so it adds no dependency. It never touches the network.
 
 | Paths | Holds |
 |---|---|

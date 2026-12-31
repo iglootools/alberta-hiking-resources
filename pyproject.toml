@@ -1,5 +1,5 @@
-# Not a Python project: this file only installs the shared iglootools commands, which the
-# mise tasks and the iglootools/common workflows run as `uv run --no-sync iglootools`. uv.lock
+# Not a Python project: this file only installs the shared iglootools commands, which
+# contributors and the iglootools/common workflows run as `uv run --no-sync iglootools`. uv.lock
 # pins them and everything they depend on. See guidelines/project-setup/iglootools-cli.md in
 # iglootools/common, and its ADR-004.
 [project]

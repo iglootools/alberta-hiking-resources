@@ -9,7 +9,7 @@
   "debug.javascript.defaultRuntimeExecutable": {
     "pwa-node": "${workspaceFolder}/.vscode/mise-tools/node"
   },
-  // Format on save, per language, with the tool the `fmt` task runs, so a saved file passes
+  // Format on save, per language, with the tool `iglootools repo checks fmt` runs, so a saved file passes
   // `lint-fmt`. Per language rather than globally: a global formatOnSave would also let
   // Volar format .vue and .ts files, which ESLint's stylistic rules own. The MDC pages under
   // content/ are excluded in .rumdl.toml. See guidelines/project-setup/ide.md in
