@@ -26,16 +26,8 @@
 # (Nuxt 5). Check with `pnpm view archiver dependencies.readdir-glob` and
 # `pnpm why archiver`, then delete this entry and run `pnpm install`.
 #
-# engine.io-client's ws is raised to ^8.23.0 because 8.21.3 is open to GHSA-37g9-w4hg-h9qr
-# (Dependabot alert #62), fixed in 8.23.0. engine.io-client 6.6.8, the latest, still asks for
-# ws ~8.21.0, which no fixed release satisfies; ws keeps its API within 8.x. It reaches the tree
-# through socket.io-client, which @nuxt/content uses for its live preview.
-#
-# Retires when engine.io-client asks for a ws range that includes 8.23.0. Check with
-# `pnpm view engine.io-client dependencies.ws`, then delete this entry and run `pnpm install`.
-#
-# tar 7.5.24 stays locked, with no override, although the advisories behind Dependabot alerts
-# #51-58, #60, #63-72 and #76 are fixed only in tar 8. @mapbox/node-pre-gyp 2.0.3, the latest,
+# tar 7.5.24 stays locked, with no override, although the advisories behind Dependabot's
+# open tar alerts are fixed only in tar 8. @mapbox/node-pre-gyp 2.0.3, the latest,
 # asks for tar ^7.4.0, and tar 8 drops the callbacks and Node.js streams node-pre-gyp's install
 # and package commands call it with, so an override would leave those commands broken rather than
 # fixed. Neither runs here: node-pre-gyp reaches the tree through @vercel/nft, which imports it
@@ -46,6 +38,15 @@
 # Retires when node-pre-gyp asks for tar ^8, or when nitropack leaves the dependency tree
 # (Nuxt 5). Check with `pnpm view @mapbox/node-pre-gyp dependencies.tar` and `pnpm why tar`, then
 # run `pnpm install` and confirm that Dependabot closes the alerts.
+#
+# glob 14 stays locked, with no override, although GHSA-ph72-6qx5-m2gq and GHSA-w4g8-mp59-hhc3
+# (Dependabot alerts #121 and #127) are fixed only in glob 15. @vercel/nft 1.11.23, the latest,
+# asks for glob ^14.0.7. Both advisories let an ignore option miss some files, and need patterns or
+# directory names an attacker chose; nft comes from nitropack 2, as tar does above, and runs only on
+# this repository's own files.
+#
+# Retires when @vercel/nft asks for glob ^15, or when nitropack leaves the dependency tree (Nuxt 5).
+# Check with `pnpm view @vercel/nft dependencies.glob`, then run `pnpm install`.
 #
 # zod 3.25.76 stays locked, with no override, although GHSA-mrhx-c7xc-m3w5 (memory exhaustion
 # validating oversized constrained collections; Dependabot alert #46) is fixed only in zod
@@ -61,7 +62,6 @@
 overrides:
   mdast-util-to-markdown: 2.1.2
   archiver>readdir-glob: ^4.0.0
-  engine.io-client>ws: ^8.23.2
 
 allowBuilds:
   "@parcel/watcher": false
@@ -77,3 +77,13 @@ allowBuilds:
 # against it, so a lock written without it fails `pnpm install` until it is resolved again
 # (`pnpm clean --lockfile`, then `pnpm install`).
 minimumReleaseAge: 20160
+# Security fixes taken before they are 14 days old. Remove each on the date given.
+minimumReleaseAgeExclude:
+  # GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525. 14 days old on 2027-01-01.
+  - ws@8.23.4
+  # GHSA-p9q2-3w37-w9wr, GHSA-69rp-mmxg-f33g and GHSA-x3pc-7mcg-p4r2; minimatch needs this
+  # nonrecursive-glob-match. 14 days old on 2027-01-08.
+  - minimatch@11.0.25
+  - "@isaacs/nonrecursive-glob-match@1.1.13"
+  # GHSA-6jp5-wpxx-g65c and the other node-forge alerts. 14 days old on 2027-01-10.
+  - node-forge@1.5.0
