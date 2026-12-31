@@ -16,7 +16,7 @@ Each workflow in `.github/workflows/` says what it does in its header.
 
 | Workflow | Runs on | What it runs |
 |---|---|---|
-| `preflight.yml` | every push, which covers pull request branches | job `preflight`: `iglootools repo preflight` |
+| `preflight.yml` | every push, which covers pull request branches | job `preflight`: `iglootools repo checks preflight` |
 | `release.yml` | dispatched by hand | job `release`: semantic-release, which tags the next version and creates its GitHub release ([releasing-and-publishing.md](releasing-and-publishing.md#release-flow)) |
 | `publish.yml` | `release.yml` completing, a pushed `v*` tag, dispatched by hand with a `tag` | job `build`: `pnpm build:pages` on the release tag; job `deploy`: deploys it to GitHub Pages |
 | `renovate-mise-lock.yml` | pushes to `renovate/**` branches | the shared `reusable-renovate-mise-lock.yml`, which regenerates `mise.lock` and `uv.lock` and pushes them |
@@ -32,8 +32,8 @@ The settings every iglootools repository shares, explained in
 [repository.md](https://github.com/iglootools/common/blob/main/guidelines/project-setup/repository.md#apply-the-shared-github-settings-with-iglootools):
 
 ```text
-uv run --no-sync iglootools repo github-settings -n   # what differs
-uv run --no-sync iglootools repo github-settings      # set it
+uv run --no-sync iglootools repo github-settings apply -n   # what differs
+uv run --no-sync iglootools repo github-settings apply      # set it
 ```
 
 The project's own:

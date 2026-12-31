@@ -44,4 +44,4 @@ jobs:
         run: mise deps install
 
       - name: Preflight
-        run: uv run --no-sync iglootools repo preflight
+        run: uv run --no-sync iglootools repo checks preflight
