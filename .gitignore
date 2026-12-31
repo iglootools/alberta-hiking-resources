@@ -38,6 +38,12 @@ logs
 # of sharing .vscode/settings.json, which references them by path.
 .vscode/mise-tools/
 
+# Scripts the GitHub Copilot modernization extension (vscjava.migrate-java-to-azure)
+# writes into every folder VS Code opens. They hold this machine's paths. The extension
+# ignores them for git in a nested .gitignore, but ESLint reads only this file, and would
+# lint them.
+.github/modernize/.runtime/
+
 # Worksheet written by `mise run build-trip-index`: the objectives it could not
 # place, the regions its sources disagreed on, and near-miss names that may be
 # duplicates. Regenerated every run and meant to be worked through, not kept --
