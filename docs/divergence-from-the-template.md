@@ -16,6 +16,7 @@ the stack itself is described in [architecture.md](architecture.md).
 <!-- toc -->
 **On this page**
 
+- [Initial project setup](#initial-project-setup)
 - [SEO / discoverability stack (added modules)](#seo--discoverability-stack-added-modules)
 - [Toolchain & dependency management (net-new)](#toolchain--dependency-management-net-new)
 - [Other `nuxt.config.ts` tweaks](#other-nuxtconfigts-tweaks)
@@ -26,6 +27,22 @@ the stack itself is described in [architecture.md](architecture.md).
 - [Template audits](#template-audits)
   - [2026-11-25](#2026-11-25)
 <!-- tocstop -->
+
+## Initial project setup
+
+The project was bootstrapped with:
+
+```bash
+npm create nuxt@latest -- -t github:nuxt-ui-templates/docs
+```
+
+With the following parameters:
+
+- Package Manager: `pnpm`
+- Additional Nuxt modules:
+  - Nuxt Devtools (enabled in dev only)
+  - [@nuxt/hints](https://nuxt.com/modules/hints)
+  - [@nuxtjs/sitemap](https://nuxtseo.com/docs/sitemap/guides/content)
 
 ## SEO / discoverability stack (added modules)
 

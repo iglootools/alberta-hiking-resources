@@ -25,7 +25,6 @@ log of significant decisions, see
   - [Modules](#modules)
   - [Where new code goes](#where-new-code-goes)
 - [The avalanche stations: `scripts/avalanche-stations/`](#the-avalanche-stations-scriptsavalanche-stations)
-- [Initial project setup](#initial-project-setup)
 - [Divergence from the template](#divergence-from-the-template)
 <!-- tocstop -->
 
@@ -229,22 +228,6 @@ It reuses the trip report index's cached fetcher (`fetch.ts`), its regions and
 section paths, and its fetch errors' wording, by importing them, rather than
 holding copies. Its tests are in `scripts/avalanche-stations/test/`. The block
 renders through the `AvalancheStations` content component.
-
-## Initial project setup
-
-The project was bootstrapped with:
-
-```bash
-npm create nuxt@latest -- -t github:nuxt-ui-templates/docs
-```
-
-With the following parameters:
-
-- Package Manager: `pnpm`
-- Additional Nuxt modules:
-  - Nuxt Devtools (enabled in dev only)
-  - [@nuxt/hints](https://nuxt.com/modules/hints)
-  - [@nuxtjs/sitemap](https://nuxtseo.com/docs/sitemap/guides/content)
 
 ## Divergence from the template
 
