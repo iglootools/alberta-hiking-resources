@@ -245,8 +245,8 @@ exactly rather than fuzzily, is in
 
 ## Listing the avalanche stations
 
-Each region's weather page under
-[content/4.weather-trail-conditions/2.popular-locations/](../content/4.weather-trail-conditions/2.popular-locations/)
+The weather page of most regions, under
+[content/4.weather-trail-conditions/2.popular-locations/](../content/4.weather-trail-conditions/2.popular-locations/),
 ends with the automated weather stations
 [Avalanche Canada lists](https://avalanche.ca/weather/stations), each linked to
 its map at the station and to the station's own page of measurements. The block
@@ -262,8 +262,9 @@ One request reads the whole list, cached like the trip report index's under
 `~/.cache/alberta-hiking-resources/avalanche-stations`, so `--refresh` is what
 picks up a station added since. A station goes to the region the region map
 draws around it, so rerun this after a trip report index run that redraws the
-map. A station in no region, most of the list, which reaches the Yukon and the
-Gaspésie, is listed nowhere. The script owns only what lies between the
+map. A station in no region is listed nowhere: about a third of the list, which
+reaches the Yukon and the Gaspésie. A region with no station, such as Mount
+Assiniboine, gets no block. The script owns only what lies between the
 `BEGIN AVALANCHE STATIONS` and `END AVALANCHE STATIONS` markers; edit the page
 around them freely. Why it writes into hand-written pages is in
 [ADR-015](architecture-decision-record.md#adr-015--write-the-avalanche-stations-into-the-weather-pages-between-markers).
