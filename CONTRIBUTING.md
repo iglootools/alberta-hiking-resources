@@ -37,8 +37,13 @@ describes.
 
 ## Understanding the code
 
+- [docs/domain.md](docs/domain.md) — understand what a region, an objective and
+  a claim are, and the rules that place an objective in a region
 - [docs/architecture.md](docs/architecture.md) — understand the tech stack and
   how the project is structured
+- [docs/internals.md](docs/internals.md) — understand what the trip report and
+  avalanche station scripts do in a run, what they write, and what happens when
+  one fails
 - [docs/divergence-from-the-template.md](docs/divergence-from-the-template.md) —
   find out where this project departs from the Nuxt UI Docs template, and why,
   before changing anything the template provides
