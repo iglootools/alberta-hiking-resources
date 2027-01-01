@@ -13,11 +13,13 @@ how to run the tests is in
 
 - [Suites](#suites)
 - [Building blocks](#building-blocks)
+- [Known gaps](#known-gaps)
 - [Manual testing](#manual-testing)
   - [Open Graph images](#open-graph-images)
   - [Regenerating the landing page OG image](#regenerating-the-landing-page-og-image)
   - [Validating OG image rendering](#validating-og-image-rendering)
   - [Sitemap and robots.txt](#sitemap-and-robotstxt)
+  - [MCP tools](#mcp-tools)
 <!-- tocstop -->
 
 ## Suites
@@ -50,6 +52,15 @@ sets:
 
 Tests assert on the fields of the typed errors in
 [errors.ts](../../scripts/trip-report-index/errors.ts), not on message text.
+
+## Known gaps
+
+| Not tested | Why | What covers it instead |
+|---|---|---|
+| The pages and the Vue components | they hold little logic: what they decide is in `app/utils/`, which is tested | the type check, and the build of the full preflight, which renders every page and fails on one that breaks. Nothing checks how a page looks |
+| The handlers of the MCP tools, in `server/mcp/tools/` | they need a running Nuxt server. What they do with a page is in `server/utils/`, which is tested | [a call to each](#mcp-tools), by hand |
+| The blogs and the other sites the scripts read | a test never touches the network | the minimum each source has to return, which fails a run |
+| The generated pages as a whole | they change with the blogs | the changes of a refresh, read before they are committed |
 
 ## Manual testing
 
@@ -136,3 +147,22 @@ robots:
 - <http://localhost:3000/robots.txt?mockProductionEnv> (allows indexing, for
   testing the production version of `robots.txt` in development)
 - <https://www.alberta-hiking-resources.org/robots.txt> (prod)
+
+### MCP tools
+
+Call each after upgrading Nitro, Nuxt or `@nuxtjs/mcp-toolkit`, or changing
+`server/`. They once failed at runtime while the build passed
+([ADR-013](../architecture-decision-record.md#adr-013--build-the-server-with-nitro-v3-without-the-compatibility-layer)).
+With `mise run dev` running:
+
+```bash
+mcp() {
+  curl -s http://localhost:3000/mcp \
+    -H 'content-type: application/json' \
+    -H 'accept: application/json, text/event-stream' \
+    -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":$1}"
+  echo
+}
+mcp '{"name":"list-pages","arguments":{}}'                                       # every page
+mcp '{"name":"get-page","arguments":{"path":"/getting-started/contributing"}}'   # its Markdown
+```

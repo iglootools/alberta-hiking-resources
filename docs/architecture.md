@@ -196,7 +196,10 @@ The rules the layout keeps:
   states regions, its vocabulary in `REGION_MAP` and its place in
   `REGION_PRIORITY`, all in `sources/catalog.ts`; its scraper and minimum in
   `SCRAPERS` in `sources/index.ts`. The compiler reports a step missed. A
-  test goes in `test/adapters.test.ts`.
+  test goes in `test/adapters.test.ts`. Then add the blog to the list on the
+  hand-written `01.index.md` of the trip reports, which also counts the blogs
+  with GPS tracks and names the ones not indexed. Nothing reports that one
+  missing.
 - **A new region**: `REGIONS` and `NEIGHBOURS` in `regions.ts`, a page in the
   weather and accommodation sections and a card on the trip reports index (the
   run fails until they exist), and any source labels for it in the catalog's

@@ -7,8 +7,8 @@ Find your way in the jungle of FB and Meetup groups. Hiking Partners.
 Information. Ideas.
 
 A community resource hub for anyone hiking or scrambling in the Canadian Rockies
-— meetup groups, hiking & scrambling beta, weather & trail conditions, events,
-outdoor gear, hike organizers, and an FAQ.
+— meetup groups, hiking & scrambling beta, weather & trail conditions,
+accommodation, events, outdoor gear, hike organizers, and an FAQ.
 
 🌐 **Live site:**
 [www.alberta-hiking-resources.org](https://www.alberta-hiking-resources.org)
