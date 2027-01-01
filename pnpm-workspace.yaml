@@ -79,8 +79,6 @@ allowBuilds:
 minimumReleaseAge: 20160
 # Security fixes taken before they are 14 days old. Remove each on the date given.
 minimumReleaseAgeExclude:
-  # GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525. 14 days old on 2027-01-01.
-  - ws@8.23.4
   # GHSA-p9q2-3w37-w9wr, GHSA-69rp-mmxg-f33g and GHSA-x3pc-7mcg-p4r2; minimatch needs this
   # nonrecursive-glob-match. 14 days old on 2027-01-08.
   - minimatch@11.0.25
