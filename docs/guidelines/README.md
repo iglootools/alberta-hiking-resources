@@ -34,6 +34,7 @@ Read the linked document in full before changing files under these paths.
 | Paths | Conventions |
 |-------|-------------|
 | `**/*.test.ts`, `scripts/trip-report-index/test/support.ts` — and adding a parameter a test needs to control | [testing.md](testing.md) — what the suite covers, what tests are built from, and what is checked by hand |
+| `[tool.iglootools.links]` in `pyproject.toml` | [link-checking.md](link-checking.md) — what the link checker leaves out, and what has to change before it covers more |
 
 ## Out of scope
 
