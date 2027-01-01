@@ -254,8 +254,8 @@ const UNSORTED_NOTE = [
   'the region page that evidence points to, marked as inferred.',
   '',
   'What is left here had no such evidence, or evidence too mixed to act on. An objective leaves',
-  'this page as soon as another blog covers it, or when its region is recorded by hand in the',
-  'index\u2019s curation file.'
+  'this page once a blog that states a region covers it, once other evidence places it, or when',
+  'its region is recorded by hand in the index\u2019s curation file.'
 ]
 
 /** An entry's name as its page shows it, for comparing a build with the page it replaces. */
