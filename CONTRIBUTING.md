@@ -16,8 +16,9 @@ itself, see the in-site
   build, lint and typecheck, and look up the dependency management
 - [docs/continuous-integration.md](docs/continuous-integration.md) — look up
   what each workflow runs, and the GitHub settings the repository depends on
-- [docs/guidelines/testing.md](docs/guidelines/testing.md) — follow to write a
-  test, or to check the Open Graph image, sitemap and `robots.txt` by hand
+- [docs/guidelines/testing.md](docs/guidelines/testing.md) — what a test must
+  respect, to read before adding or changing one, and the checks to make by
+  hand, such as the Open Graph image, the sitemap and the MCP tools
 - [docs/releasing-and-publishing.md](docs/releasing-and-publishing.md) — follow
   to cut a release with semantic-release and deploy to GitHub Pages
 
@@ -36,8 +37,13 @@ describes.
 
 ## Understanding the code
 
+- [docs/domain.md](docs/domain.md) — understand what a region, an objective and
+  a claim are, and the rules that place an objective in a region
 - [docs/architecture.md](docs/architecture.md) — understand the tech stack and
   how the project is structured
+- [docs/internals.md](docs/internals.md) — understand what the trip report and
+  avalanche station scripts do in a run, what they write, and what happens when
+  one fails
 - [docs/divergence-from-the-template.md](docs/divergence-from-the-template.md) —
   find out where this project departs from the Nuxt UI Docs template, and why,
   before changing anything the template provides

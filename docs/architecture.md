@@ -8,8 +8,10 @@ in Markdown via [Nuxt Content](https://content.nuxt.com/) and
 builds the trip report index from other people's blogs and commits what it
 writes into the site's content.
 
-This page says how the code is organised and where a new piece goes. For the
-log of significant decisions, see
+This page says how the code is organised and where a new piece goes. What the
+site models is in [domain.md](domain.md), and how the scripts carry it out, and
+what happens when a run fails, is in [internals.md](internals.md). For the log
+of significant decisions, see
 [architecture-decision-record.md](architecture-decision-record.md).
 
 <!-- toc -->
@@ -20,12 +22,10 @@ log of significant decisions, see
 - [The site: `app/` and `content/`](#the-site-app-and-content)
 - [The server: `server/`](#the-server-server)
 - [The trip report index: `scripts/trip-report-index/`](#the-trip-report-index-scriptstrip-report-index)
-  - [Terms](#terms)
   - [How a run flows](#how-a-run-flows)
   - [Modules](#modules)
   - [Where new code goes](#where-new-code-goes)
 - [The avalanche stations: `scripts/avalanche-stations/`](#the-avalanche-stations-scriptsavalanche-stations)
-- [Initial project setup](#initial-project-setup)
 - [Divergence from the template](#divergence-from-the-template)
 <!-- tocstop -->
 
@@ -104,25 +104,13 @@ the generated pages are Markdown rather than data a component renders.
 ## The trip report index: `scripts/trip-report-index/`
 
 How to run it is in
-[building-and-testing.md](building-and-testing.md#rebuilding-the-trip-report-index),
-and why it places objectives the way it does is in ADR-007, ADR-009 and ADR-011.
+[building-and-testing.md](building-and-testing.md#rebuilding-the-trip-report-index).
+What an objective, a claim and a signal are is in [domain.md](domain.md), and
+how it places objectives is in
+[internals.md](internals.md#placing-an-objective).
 
-### Terms
-
-- A **report** is one trip report, video or GPS trace a source published; an
-  adapter scrapes it as a `RawReport`.
-- An **objective** is one summit, ridge or lake, with every report that covers
-  it from every source. Reports join an objective by its **canonical key**
-  (`canon.ts`), never by fuzzy matching.
-- A **region** is one page of the taxonomy (`regions.ts`). The **catch-all
-  page** lists what nothing places, and is not a region.
-- A **claim** puts an objective in a region and keeps the **signal** behind it.
-  A signal is **stated** when a blog, a tick-list or a curator says so, and
-  **inferred** when the script works it out from links, companions,
-  trailheads or the map.
-- The **tick-lists** are Adam Laycock's lists of three guidebooks and the
-  11,000ers (`guidebooks.ts`); the **gazetteers** are the Canadian and US
-  place-name databases (`gazetteer.ts`).
+In the code, a report is a `RawReport`, and the canonical name that reports are
+matched by is a **canonical key** (`canon.ts`).
 
 ### How a run flows
 
@@ -149,8 +137,7 @@ main.ts ── cli.ts (arguments, exit codes), output.ts (every printed word)
    └─ review.ts ─────────────→ trip-report-review.md (not committed)
 ```
 
-Everything that can fail runs before the first write, so a failed run leaves
-the committed output whole. `run.ts` is the handler: it prints nothing, sends
+`run.ts` is the handler: it prints nothing, sends
 its progress to a callback as values, and returns what it read with the plan
 it carried out, or in a dry run only decided. `main.ts` prints them as
 `output.ts` words them, and writes the review worksheet, which a dry run writes
@@ -229,22 +216,6 @@ It reuses the trip report index's cached fetcher (`fetch.ts`), its regions and
 section paths, and its fetch errors' wording, by importing them, rather than
 holding copies. Its tests are in `scripts/avalanche-stations/test/`. The block
 renders through the `AvalancheStations` content component.
-
-## Initial project setup
-
-The project was bootstrapped with:
-
-```bash
-npm create nuxt@latest -- -t github:nuxt-ui-templates/docs
-```
-
-With the following parameters:
-
-- Package Manager: `pnpm`
-- Additional Nuxt modules:
-  - Nuxt Devtools (enabled in dev only)
-  - [@nuxt/hints](https://nuxt.com/modules/hints)
-  - [@nuxtjs/sitemap](https://nuxtseo.com/docs/sitemap/guides/content)
 
 ## Divergence from the template
 

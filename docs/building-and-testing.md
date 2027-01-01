@@ -1,5 +1,9 @@
 # Building and Testing
 
+For contributors: how to check, test and build the site, how to run the two
+scripts that generate content, the trip report index and the avalanche
+stations, and how dependencies are updated.
+
 <!-- toc -->
 **On this page**
 
@@ -12,6 +16,8 @@
 - [Bundling icon sets](#bundling-icon-sets)
 - [Rebuilding the trip report index](#rebuilding-the-trip-report-index)
   - [Annie Ouellet's YouTube channel needs an API key](#annie-ouellets-youtube-channel-needs-an-api-key)
+  - [After a run, work through the worksheet](#after-a-run-work-through-the-worksheet)
+  - [When a source fails or is carried over](#when-a-source-fails-or-is-carried-over)
 - [Listing the avalanche stations](#listing-the-avalanche-stations)
 - [Dependency management](#dependency-management)
   - [Renovate and Dependabot are split by job, not by ecosystem](#renovate-and-dependabot-are-split-by-job-not-by-ecosystem)
@@ -123,7 +129,7 @@ Lucide's. Why, and the icons the scan cannot see, are in
 
 The region pages under
 [content/3.hiking-scrambling-beta/3.trip-reports/](../content/3.hiking-scrambling-beta/3.trip-reports/)
-are generated from the trip report sources registered in
+and the region map are generated from the trip report sources registered in
 [sources/index.ts](../scripts/trip-report-index/sources/index.ts), not written
 by hand:
 
@@ -134,60 +140,22 @@ mise run build-trip-index -- --dry-run # report what would change, writing no pa
 mise run build-trip-index -- --help    # every option
 ```
 
-Responses are cached under
-`~/.cache/alberta-hiking-resources/trip-report-index` (`$XDG_CACHE_HOME` in
-place of `~/.cache` when set), outside the checkout so that a reinstall keeps
-it and every worktree shares it. Iterating on a parser therefore costs nothing;
-`--refresh` is what an actual content refresh uses. A
-full read runs to thousands of throttled requests and takes a while. Most are
-individual reports read only because their source's index gives no region (Bob
-Spirko's and Golden Scrambles' for a locality line, Andrew Nugara's for his
-links to neighbouring reports, On-Top's for the trailhead's coordinates, among
-others). The rest read the federal gazetteer, and the USGS one for the American
-side of the border, whose place-name positions place objectives by the placed
-ones around them — see
-[ADR-007](architecture-decision-record.md#adr-007--list-an-objective-under-every-region-a-signal-names-and-show-the-signals)
-and
-[ADR-009](architecture-decision-record.md#adr-009--empty-the-catch-all-page-from-evidence-the-sources-already-publish).
-`--dry-run` (`-n`; `--review-only` is kept as an alias) runs everything a real
-run does, the consistency checks and the basemap read included, and reports
-what would change without touching any page. It reports the same plan of
-steps a real run carries out, labelled `[dry-run] Would …`, and still writes
-the review worksheet below, since that is the run's report rather than a change
-to the site. The consistency checks run before
-the scrape, so a run that would fail them stops before fetching anything.
+- To refresh the content, pass `--refresh`: without it, every page already read
+  comes from the cache. A full read takes a while, since it makes thousands of
+  requests, spaced out to spare the blogs.
+- To work on a parser, leave it out: the run then reads nothing twice.
+- `--dry-run` (`-n`; `--review-only` is kept as an alias) does everything but
+  change the site, and still writes the worksheet below.
 
-The run's progress, a line per source read and per page written, goes to
-standard error, on a terminal or not, as a log of the run; a dry run's plan and
-the summary go to standard output.
-
-A source that refuses the run's requests, with a 403 or a 429, is carried over
-rather than failing the run: its reports are read back from the committed pages,
-as they were at the last good run. The run summary and the review worksheet name
-each source carried over, and the refusal. Refresh again once the site answers,
-since nothing it published meanwhile is listed. Why, and what a carried-over
-source loses, is in
-[ADR-016](architecture-decision-record.md#adr-016--carry-a-refusing-source-over-from-the-committed-pages).
-
-The task exits 0 on success, 1 when the run fails, and 2 for a usage error: an
-unknown argument, or a missing `YOUTUBE_API_KEY`. A failure the run expects,
-such as a source that changed shape or a blog that does not answer, prints what
-went wrong and how to fix it. Any other error is a bug in the script, and halts
-the run with its stack trace.
-
-The same run draws the region map the three section index pages show, from where
-the placed objectives are, and writes it as `app/assets/region-map.json` (the
-SVG map) and `public/region-map/regions.geojson` (the MapLibre map). Its land,
-lakes and borders are three Natural Earth files, read once and cached like
-everything else. The summary lists any region drawn too small to click easily —
-see
-[ADR-010](architecture-decision-record.md#adr-010--trial-two-region-map-renderers-side-by-side-svg-by-default).
+It is deliberately **not** part of `iglootools repo checks preflight` or the
+build. What a run does, in what order, what it caches and how it ends are in
+[internals.md](internals.md#building-the-trip-report-index).
 
 ### Annie Ouellet's YouTube channel needs an API key
 
 Every other source needs nothing. Annie Ouellet's channel is read through the
-**YouTube Data API v3**, and the task **fails**, with exit code 2, unless
-`YOUTUBE_API_KEY` is set:
+**YouTube Data API v3**, and the task **fails**, with exit code 2 and before
+its first request, unless `YOUTUBE_API_KEY` is set:
 
 ```bash
 export YOUTUBE_API_KEY=...      # in your shell profile, not in the repo
@@ -203,45 +171,37 @@ It is not scraped, and should not be: YouTube's `robots.txt` disallows
 `/youtubei/`, which is what the channel page's own pagination calls, and
 `/feeds/videos.xml`, which rules out the RSS feed. Scraping the channel page is
 allowed but reaches only the newest 30 of some 270 videos. The API is the
-sanctioned route and the only complete one.
+sanctioned route and the only complete one. Why a missing key stops the run is
+in [internals.md](internals.md#why-a-missing-key-fails-the-run).
 
-The failure is deliberate, and it is a precondition rather than an error partway
-through: every source's preflight runs before the first request, so a missing
-key stops the run in the first second, having written nothing and fetched
-nothing. Carrying on without it would be worse than stopping — the other sources
-would scrape, every region page would be rewritten, and Annie's videos would
-quietly disappear from every one of them. A missing key is a broken refresh, not
-a smaller one.
+### After a run, work through the worksheet
 
-It is deliberately **not** part of `iglootools repo checks preflight` or the
-build. The output is committed, so a blog being unreachable delays a refresh
-rather than breaking a deploy.
+Each run writes `trip-report-review.md` at the repo root (gitignored). Work
+through it, and record each decision in
+[curation.ts](../scripts/trip-report-index/curation.ts). That file, and the
+blogs themselves, are the only places to fix a wrong entry: the next run
+overwrites an edit to a generated page.
 
-Each run also writes `trip-report-review.md` at the repo root (gitignored). It
-opens with the sources carried over, if any, then the objectives that are new on
-the catch-all page since the version the run replaced — what a refresh brought
-in, to place first — then lists the objectives nothing could place, the ones
-listed in more than one region, names split into separate mountains, the ones
-placed by inference alone (about one in ten of which is expected to be wrong),
-near-miss names that may be duplicates, and names written without their "Mount"
-or "Peak" beside the objective that has it. The last two are candidates for
-`ALIASES`, never merged automatically; a pair confirmed to be two places goes in
-`DISTINCT_NAMES` instead, so it is not offered again. It ends with every name
-dropped as out of scope and why, to catch a peak excluded by mistake. Work
-through it and record the decisions in
-[scripts/trip-report-index/curation.ts](../scripts/trip-report-index/curation.ts)
-— that file, and the blogs themselves, are the only correct places to fix a
-wrong entry. Editing a generated `.md` is pointless; the next run overwrites it.
+1. Place the objectives that are new on the catch-all page, in
+   `REGION_OVERRIDES`. These are what the refresh brought in.
+2. Check some of those placed by inference alone, and those in more than one
+   region. Correct a wrong one in `REGION_OVERRIDES` too.
+3. Look at the names that may be duplicates. One place goes in `ALIASES`, two
+   places go in `DISTINCT_NAMES`, so that the pair is not offered again.
+4. Read the names dropped as out of scope, to catch one excluded by mistake.
 
-If a source is redesigned, its adapter will usually return far fewer reports
-than before and the run fails with the count it expected. Fix the adapter rather
-than lowering the minimum in
-[sources/index.ts](../scripts/trip-report-index/sources/index.ts); that guard is
-what keeps a broken parser from silently emptying a region page.
+[internals.md](internals.md#the-worksheet) lists everything it holds.
 
-The reasoning behind generating Markdown, and behind matching objective names
-exactly rather than fuzzily, is in
-[ADR-005](architecture-decision-record.md#adr-005--generate-the-by-objective-trip-report-index-into-markdown-and-match-objective-names-exactly).
+### When a source fails or is carried over
+
+- **The run fails on a count lower than expected**: the blog was probably
+  redesigned. Fix its adapter rather than lower the minimum in
+  [sources/index.ts](../scripts/trip-report-index/sources/index.ts), which
+  [keeps a broken parser from emptying its pages](internals.md#why-a-source-has-a-minimum).
+- **The summary names a source as carried over**: it refused the requests, so
+  its reports are those of the last good run. Refresh again once it answers,
+  since nothing it published meanwhile is listed
+  ([why](internals.md#when-a-source-refuses-the-run)).
 
 ## Listing the avalanche stations
 
@@ -258,16 +218,14 @@ mise run build-avalanche-stations -- --refresh # discard the cached list first
 mise run build-avalanche-stations -- --dry-run # report which pages would change
 ```
 
-One request reads the whole list, cached like the trip report index's under
-`~/.cache/alberta-hiking-resources/avalanche-stations`, so `--refresh` is what
-picks up a station added since. A station goes to the region the region map
-draws around it, so rerun this after a trip report index run that redraws the
-map. A station in no region is listed nowhere: about a third of the list, which
-reaches the Yukon and the Gaspésie. A region with no station, such as Mount
-Assiniboine, gets no block. The script owns only what lies between the
-`BEGIN AVALANCHE STATIONS` and `END AVALANCHE STATIONS` markers; edit the page
-around them freely. Why it writes into hand-written pages is in
-[ADR-015](architecture-decision-record.md#adr-015--write-the-avalanche-stations-into-the-weather-pages-between-markers).
+- To pick up a station added since the last run, pass `--refresh`.
+- Run it after a trip report index run that redraws the region map, which
+  decides each station's region.
+- Edit the page freely around the `BEGIN AVALANCHE STATIONS` and
+  `END AVALANCHE STATIONS` markers, never between them.
+
+How a station is placed is in
+[internals.md](internals.md#listing-the-avalanche-stations).
 
 ## Dependency management
 
