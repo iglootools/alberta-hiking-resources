@@ -6,8 +6,8 @@
  * docs/architecture-decision-record.md › ADR-005.
  *
  * Objectives are listed one per line under an A–Z heading rather than each
- * getting a heading of its own: the largest region holds nearly 500 of them,
- * and a heading each would put 500 entries in the table of contents. Twenty-six
+ * getting a heading of its own: the largest region holds hundreds of them,
+ * and a heading each would put as many entries in the table of contents. Twenty-six
  * letters is a table of contents worth having.
  */
 import type { Claim, Objective, RawReport, Signal } from './types.ts'

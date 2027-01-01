@@ -86,8 +86,8 @@ gh run list --workflow release.yml
 ```
 
 Both install the dependencies and run semantic-release, with `--dry-run` for the
-preview. Outside CI, `mise run release` does the same, but semantic-release only
-ever reports what it would release.
+preview. Outside CI, `mise run release` does the same, with a `GITHUB_TOKEN` in
+the environment, but semantic-release only ever reports what it would release.
 
 Re-deploy an existing tag without cutting a new release:
 

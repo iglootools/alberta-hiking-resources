@@ -146,12 +146,13 @@ pnpm versions ([mise.toml](../mise.toml)) and acts as the task runner.
 
 ### Environment variables
 
-One task needs a credential; nothing else here does, and neither the dev server
-nor the build ever asks for one. The other variable is optional.
+Two tasks use a credential; neither the dev server nor the build ever asks for
+one. The last variable is optional.
 
 | Variable | Needed by | Without it |
 |---|---|---|
 | `YOUTUBE_API_KEY` | `mise run build-trip-index` | the task **fails in preflight**, before fetching or writing anything |
+| `GITHUB_TOKEN` | `mise run release`, which reads the repository's tags and releases | the task fails. With it, a run outside CI only reports the version it would release, so cut a release [by dispatching the workflow](releasing-and-publishing.md#running-them-by-hand) |
 | `NUXT_PUBLIC_SITE_URL` | the dev server and the build, read in [nuxt.config.ts](../nuxt.config.ts) for the site URL, canonical links, the sitemap, the OG images and the `llms.txt` domain | the production URL, `https://www.alberta-hiking-resources.org`, which is what the deployed build uses |
 
 `mise run build-trip-index` regenerates the by-objective
@@ -418,7 +419,9 @@ data.
 > These servers are a **development aid** for the engineer working on the repo.
 > They are unrelated to the runtime MCP server the site itself ships via
 > `@nuxtjs/mcp-toolkit` (the tools under [server/mcp/](../server/mcp/)), which
-> serves the published hiking content to end users.
+> serves the hiking content. That one answers only where a server runs, such as
+> `mise run dev`: the published site is static, and offers `llms.txt`,
+> `llms-full.txt` and the `/raw/*.md` pages instead.
 
 ### Available servers
 

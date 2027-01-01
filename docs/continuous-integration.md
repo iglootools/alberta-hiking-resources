@@ -23,6 +23,11 @@ Each workflow in `.github/workflows/` says what it does in its header.
 | `uv-dependency-submission.yml` | pushes to `main` that change `uv.lock`, weekly, dispatched by hand | the shared `reusable-uv-dependency-submission.yml`, which submits `uv.lock` to the dependency graph so Dependabot raises alerts for it |
 | `check-links.yml` | weekly, dispatched by hand | the shared `reusable-check-links.yml` over `docs/` and the top-level documents, which keeps one issue open listing the broken links ([why not `content/`](guidelines/link-checking.md)) |
 
+All but `renovate-mise-lock.yml` can also be started by hand
+(`workflow_dispatch`) or through the API (`repository_dispatch`). A
+`repository_dispatch` of `release.yml` always releases: only a run dispatched by
+hand can be a dry run.
+
 The `main` ruleset requires the `preflight` job to pass before a pull request
 merges ([GitHub Config](#github-config)).
 

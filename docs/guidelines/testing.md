@@ -63,10 +63,10 @@ renderer, using the **`Docs` community template**, ejected and renamed to
 `ContentPage` (`app/components/OgImage/ContentPage.takumi.vue`). The landing
 page uses a custom static image (`public/images/og.png`).
 
-> **The `Docs` template is _ejected_, and must stay ejected.** nuxt-og-image v6
+> **The `Docs` template is _ejected_, and must stay ejected.** nuxt-og-image
 > only ships community templates for dev — production builds fail with
-> _"Community template … must be ejected before production use"_ unless a local
-> copy exists. `ContentPage.takumi.vue` is that ejected copy (created with
+> _"… uses a community template that is not ejected"_ unless a local copy
+> exists. `ContentPage.takumi.vue` is that ejected copy (created with
 > `npx nuxt-og-image eject Docs`); we pass `title`/`description`/`site` plus the
 > brand-green `primaryColor`/`primaryTextColor` from `[...slug].vue`.
 >
