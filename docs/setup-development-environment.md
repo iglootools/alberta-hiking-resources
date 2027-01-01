@@ -418,7 +418,9 @@ data.
 > These servers are a **development aid** for the engineer working on the repo.
 > They are unrelated to the runtime MCP server the site itself ships via
 > `@nuxtjs/mcp-toolkit` (the tools under [server/mcp/](../server/mcp/)), which
-> serves the published hiking content to end users.
+> serves the hiking content. That one answers only where a server runs, such as
+> `mise run dev`: the published site is static, and offers `llms.txt`,
+> `llms-full.txt` and the `/raw/*.md` pages instead.
 
 ### Available servers
 

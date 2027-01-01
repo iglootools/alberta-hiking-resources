@@ -43,7 +43,7 @@ log of significant decisions, see
 | --- | --- | --- |
 | `content/` | Every page, as Markdown, in numbered section folders | Read by Nuxt Content at build time |
 | `app/` | The Nuxt app: pages, layout, components, and small utilities | In the browser and at prerender |
-| `server/` | The MCP tools that let an AI assistant read the pages | In Nitro, on request |
+| `server/` | The MCP tools that let an AI assistant read the pages | In Nitro, on request: in development or a local build only, since the published site has no server |
 | `scripts/trip-report-index/` | The indexer behind the trip report region pages and the region map | By hand, `mise run build-trip-index`; never in CI |
 | `scripts/avalanche-stations/` | The script that lists weather stations on the weather pages | By hand, `mise run build-avalanche-stations`; never in CI |
 
