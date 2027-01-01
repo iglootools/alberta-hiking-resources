@@ -16,10 +16,10 @@ const SITEMAP = `${BASE}sitemap.xml`
 const ALPHABETICAL = `${BASE}alphabetical-list/`
 
 /**
- * Which `/{area}/{region}/` pairs to read at all. Most of this archive is
- * coastal BC, the US, and international; filtering here rather than in
- * REGION_MAP keeps ~500 Washington and Fraser Valley trips from arriving as
- * objectives that look merely unplaced and would clog the curation list.
+ * Which `/{area}/{region}/` pairs to read at all. Filtering here rather
+ * than in REGION_MAP keeps his hundreds of trips in Washington and abroad from
+ * arriving as objectives that look merely unplaced and would clog the curation
+ * list.
  */
 const IN_SCOPE: Readonly<Record<string, readonly string[] | '*'>> = {
   'canadian-rockies': '*',

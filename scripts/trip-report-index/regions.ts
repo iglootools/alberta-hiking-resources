@@ -4,11 +4,11 @@
  *
  * The taxonomy follows how the blogs themselves file trips rather than the
  * site's weather regions or a guidebook's chapters, because that is what makes
- * the mapping near-lossless: every source already publishes a region, so
- * adopting a scheme none of them uses would mean inventing placements.
+ * the mapping near-lossless: nearly every source already publishes a region,
+ * so adopting a scheme none of them uses would mean inventing placements.
  *
- * Canmore is not split out from Kananaskis. Explor8ion — the largest and most
- * finely curated source — files the whole Bow Valley front under Kananaskis
+ * Canmore is not split out from Kananaskis. Explor8ion — the most finely
+ * curated source — files the whole Bow Valley front under Kananaskis
  * Country, so separating them would put Ha Ling in a different region depending
  * on which blog reported it.
  */
@@ -140,8 +140,8 @@ export const UNSORTED: Region = {
 
 /**
  * Sentinel for a source region that is deliberately out of scope — Explor8ion's
- * canoe trips in Manitoba and Ontario, Steven Song's international and coastal
- * BC peaks. A report filed under it drops its objective unless another source
+ * canoe trips in Manitoba and Ontario, Steven Song's peaks abroad and on the
+ * central coast of BC. A report filed under it drops its objective unless another source
  * states a region we cover (see build.ts).
  *
  * It is not the same as a label missing from the map, which fails nothing: the

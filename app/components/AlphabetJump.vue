@@ -7,7 +7,7 @@ const props = defineProps<{
 
 /*
  * The generated trip report pages put their objectives under one heading per
- * letter, and the largest holds over 500 entries. The table of contents already
+ * letter, and the largest holds hundreds of entries. The table of contents already
  * lists those letters, but it is a sidebar on desktop and collapsed on mobile,
  * so neither keeps them in reach while scrolling. This repeats them as a sticky
  * strip above the body.

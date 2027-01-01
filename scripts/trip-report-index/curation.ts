@@ -277,9 +277,9 @@ export const DISTINCT_NAMES: readonly (readonly [string, string])[] = [
  * a way to say "not ours" the foreign ones would sit in the review list for
  * ever.
  *
- * Two sources publish no usable region of their own: Steep Sheep publishes none
- * at all, and Bob Spirko files part of his archive under "NugaraScrambles",
- * a guidebook grouping that spans four regions. An objective only lands here if
+ * Not every source publishes a usable region: some publish none at all (see
+ * UNSORTED in regions.ts), and Bob Spirko files part of his archive under
+ * "NugaraScrambles", a guidebook grouping that spans four regions. An objective only lands here if
  * it is also absent from every source that *does* publish a region, so the list
  * stays short — it is the residue after cross-source inheritance, not the whole
  * of either blog. The review worksheet lists the current residue in paste-ready form.
