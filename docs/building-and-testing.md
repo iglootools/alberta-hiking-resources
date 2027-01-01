@@ -281,6 +281,13 @@ Grouping and the 14-day `minimumReleaseAge` come from the shared
 [dependency automation guidelines](https://github.com/iglootools/common/blob/main/guidelines/project-setup/dependency-automation.md),
 where the reasoning is written up.
 
+pnpm and mise hold releases for 14 days too, whoever asks for one:
+`minimumReleaseAge` in [pnpm-workspace.yaml](../pnpm-workspace.yaml), and
+`minimum_release_age` in [mise.toml](../mise.toml). So `pnpm install` refuses a
+package younger than that, even one already in the lock. To take a security fix
+earlier, add its exact version to `minimumReleaseAgeExclude`, with its advisory
+and the date it can be removed.
+
 ### Renovate and Dependabot are split by job, not by ecosystem
 
 The 14-day delay is a supply-chain measure and it works by *waiting*. Waiting is
