@@ -115,17 +115,16 @@ the stack itself is described in [architecture.md](architecture.md).
   `i-lucide-*`, so only `@iconify-json/lucide` is needed).
 
 - `@nuxtjs/mdc` was trimmed on the same grounds and has been
-  **restored, as the template declares it**, because it is unimported but not
+  **restored, as the template declares it**, because it was unimported but not
   idle: the module registers ten `@nuxtjs/mdc > <pkg>` entries in
   `vite.optimizeDeps.include`, and Vite resolves the left-hand side from the
   project root. Here the package arrives only through `@nuxt/content`, so
   without the declaration all ten fail and every dev run reports `NUXT_B7002` —
   which `shamefullyHoist` had been masking. Declaring it is how the template
   keeps them resolvable, and matching the template is the point: a one-package
-  `publicHoistPattern` also worked and was dropped in favour of this. It is the
-  one package declared without being imported, which cuts against the trimming
-  of unused template deps above; it does not weaken the rule, which is about not
-  *omitting* what you import.
+  `publicHoistPattern` also worked and was dropped in favour of this. The
+  changelog page imports it too now, to parse the release notes, so it would
+  have to be declared even without the pre-bundling.
 
   It is now an ordinary dependency: a single copy in the tree, the one
   `@nuxt/content` loads and Vite pre-bundles. For its first two months it was
@@ -187,9 +186,9 @@ the stack itself is described in [architecture.md](architecture.md).
   are Node programs type-checked by `tsc -p scripts/tsconfig.json`, which needs
   Node's globals. It arrives transitively through `nuxt`, and relying on that is
   the pattern this project stopped relying on when `shamefullyHoist` went; the
-  declaration pins it instead. This is the second package declared without an
-  import, alongside `@nuxtjs/mdc` above, and for the same class of reason —
-  something other than our own `import` statements resolves it from the root.
+  declaration pins it instead. It and `lru-cache`, below, are declared without
+  an import, which cuts against the trimming of unused template deps above;
+  something other than our own `import` statements resolves them from the root.
 
 - `maplibre-gl` is a dependency for the interactive region map, and
   `@types/geojson` is declared alongside it because `RegionMapLibre.vue` imports
