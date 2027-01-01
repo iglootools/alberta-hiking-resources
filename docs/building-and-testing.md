@@ -1,5 +1,9 @@
 # Building and Testing
 
+For contributors: how to check, test and build the site, how to run the two
+scripts that generate content, the trip report index and the avalanche
+stations, and how dependencies are updated.
+
 <!-- toc -->
 **On this page**
 
