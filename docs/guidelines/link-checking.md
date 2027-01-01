@@ -6,10 +6,15 @@ the generated `check-links.yml` passes them on. Read this before widening what
 the link checker covers.
 
 Do not check `content/` until its links stop being mostly third-party consumer
-sites. Of 759 link instances in tracked markdown, 693 are in `content/`
-(per-trail links to weather, air-quality, map and social sites), against 66 in
-`docs/` and `README.md` combined. Checking them weekly would report on other
-people's websites, not on this repository:
+sites. At the start of 2027, of some 11,000 link instances in tracked Markdown,
+about 100 are outside `content/`. Some 9,500 are on the generated trip report
+pages, and belong to the blogs: a refresh of the index drops those a blog has
+removed. The other 1,450 or so are per-trail links to weather, air-quality, map
+and social sites. Checking them weekly would report on other people's websites,
+not on this repository.
+
+The measurements below were made before the trip report index existed, over the
+759 link instances of the time, 693 of them in `content/`:
 
 | | |
 |---|---|
@@ -20,10 +25,9 @@ people's websites, not on this repository:
 
 Two measurements a re-evaluation should repeat:
 
-- **Nothing is broken.** All 667 unique URLs in tracked markdown were probed,
-  and every failure was re-probed serially with a browser `User-Agent`: zero
-  404s.
-- **Checking in parallel causes failures.** Probing in parallel produced 73
+- **Nothing was broken.** All 667 unique URLs of the time were probed, and every
+  failure was re-probed serially with a browser `User-Agent`: zero 404s.
+- **Checking in parallel caused failures.** Probing in parallel produced 73
   rate-limit failures; retried serially, 14 of them, including the only 404 in
   the whole run, came back with a 200. lychee checks in parallel by default, so
   it would report failures its own request rate causes.
