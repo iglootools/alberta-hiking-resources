@@ -46,10 +46,8 @@ Read [docs/guidelines/README.md](docs/guidelines/README.md) before any change
 too: it holds this project's exceptions and its own rules, and links to the
 project's other guidelines files.
 
-The pages under `content/` are what users read, so a commit changing them is a
-`feat:` or a `fix:`, never a `docs:`, as
-[git.md](https://github.com/iglootools/common/blob/main/guidelines/coding/git.md)
-asks; `iglootools repo checks lint commits` checks it.
+Before committing a change to `content/`, read
+[how to type it](docs/guidelines/README.md#type-every-change-to-content-as-featcontent-or-fixcontent).
 
 ## Where things are
 
