@@ -45,17 +45,20 @@ log of significant decisions, see
 | `app/` | The Nuxt app: pages, layout, components, and small utilities | In the browser and at prerender |
 | `server/` | The MCP tools that let an AI assistant read the pages | In Nitro, on request |
 | `scripts/trip-report-index/` | The indexer behind the trip report region pages and the region map | By hand, `mise run build-trip-index`; never in CI |
+| `scripts/avalanche-stations/` | The script that lists weather stations on the weather pages | By hand, `mise run build-avalanche-stations`; never in CI |
 
 `content.config.ts` declares the two Nuxt Content collections: `landing` (the
 home page) and `docs` (every other page), with the frontmatter keys the app
 reads beyond Nuxt Content's own: `links` (the page header's buttons) and
 `generated` (set on the pages the indexer writes).
 
-The indexer is the only code that writes into the others, and only into files it
-owns: the region pages under `content/3.hiking-scrambling-beta/3.trip-reports/`
-(all but the hand-written `01.index.md`), `app/assets/region-map.json` and
+The two scripts are the only code that writes into the others. The avalanche
+script writes only between its markers, inside hand-written weather pages. The
+indexer writes only whole files it owns: the region pages under
+`content/3.hiking-scrambling-beta/3.trip-reports/` (all but the hand-written
+`01.index.md`), `app/assets/region-map.json` and
 `public/region-map/regions.geojson`. Its output is committed, so a blog being
-down can delay a refresh but never break a build.
+down can delay a refresh but never break a build. So is the avalanche script's.
 
 ## The site: `app/` and `content/`
 
