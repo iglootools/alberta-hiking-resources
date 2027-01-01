@@ -77,7 +77,8 @@ down can delay a refresh but never break a build. So is the avalanche script's.
   region map renderers, `RegionMapSvg` and `RegionMapLibre` (ADR-010).
 - **`app/components/content/`** holds the components an author writes in
   Markdown with MDC syntax: `::region-map{section="weather"}`,
-  `WeatherLocation`, `SafetyWarnings`, `FacebookGroupLinks`, and the landing
+  `WeatherLocation`, `AvalancheStations`, `SafetyWarnings`,
+  `FacebookGroupLinks`, and the landing
   page's `HeroMountains` and `StarsBg`.
 - **`app/composables/useSearchFiles.ts`** loads the search index the first time
   a reader opens search, rather than on every page.

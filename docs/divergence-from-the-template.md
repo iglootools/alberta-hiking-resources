@@ -60,10 +60,10 @@ the stack itself is described in [architecture.md](architecture.md).
 
 ## Toolchain & dependency management (net-new)
 
-- The template's single `ci.yml` is replaced by `preflight.yml` (every lint and
-  test, through mise), `release.yml` (semantic-release, which is also why its
-  plugins are devDependencies) and `publish.yml` (the GitHub Pages deploy), plus
-  `renovate-mise-lock.yml` below. Its Node version therefore comes from
+- The template's single `ci.yml` is replaced by the workflows that
+  [continuous-integration.md](continuous-integration.md#workflows) lists. The
+  release runs semantic-release, which is why its plugins are devDependencies.
+  The Node version therefore comes from
   `mise.toml`, not from the workflow.
 
 - [mise](https://mise.jdx.dev) (`mise.toml` + `mise.lock`) pins Node/pnpm and
@@ -279,7 +279,7 @@ the stack itself is described in [architecture.md](architecture.md).
 - `README.md` describes this site rather than the template, and leaves
   development to [CONTRIBUTING.md](../CONTRIBUTING.md).
 - Custom content components: `WeatherLocation`, `FacebookGroupLinks`,
-  `SafetyWarnings`, `HeroMountains`, `StarsBg` and
+  `SafetyWarnings`, `AvalancheStations`, `HeroMountains`, `StarsBg` and
   `AlphabetJump`, a sticky A–Z strip `[...slug].vue` shows on pages whose
   headings are all letters — in practice the generated trip report indexes.
   `RegionMap`, on the three section index pages, renders the region shapes the
