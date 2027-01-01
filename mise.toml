@@ -73,7 +73,7 @@ run = "pnpm build:pages"
 # docs/releasing-and-publishing.md. Configured in .releaserc.json; needs GITHUB_TOKEN. Outside CI,
 # semantic-release only reports what it would release.
 [tasks.release]
-description = "Tag the next version from the commits on main with semantic-release (--dry-run tags nothing)"
+description = "Tag the next version from the commits on main with semantic-release; outside CI, only report it"
 usage = 'flag "--dry-run" help="Print the next version and its notes; tag and release nothing"'
 run = "pnpm exec semantic-release{% if usage.dry_run %} --dry-run{% endif %}"
 

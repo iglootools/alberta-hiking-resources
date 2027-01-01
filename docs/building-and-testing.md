@@ -47,7 +47,7 @@ The checks run through `iglootools`, configured under `[tool.iglootools]` in
 | `mise run dev` | Start Nuxt dev server |
 | `mise run install` | Install dependencies (rarely needed by hand: `mise install` and the other tasks run it) |
 | `mise run preview` | Preview the Nuxt production build |
-| `mise run release` | Tag the next version from the commits on main with semantic-release (--dry-run tags nothing) |
+| `mise run release` | Tag the next version from the commits on main with semantic-release; outside CI, only report it |
 
 <!-- END TASKS -->
 
